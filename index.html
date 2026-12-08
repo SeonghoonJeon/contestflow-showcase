@@ -1,0 +1,2335 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CONTESTFLOW 통합 데모</title>
+  <style>
+    :root{
+      --purple:#6d5dfc;
+      --purple-dark:#5947e8;
+      --purple-soft:#f1edff;
+      --purple-line:#d9d1ff;
+      --page:#f6f7fb;
+      --white:#fff;
+      --text:#111827;
+      --sub:#5f6878;
+      --muted:#8b95a5;
+      --line:#e3e7ef;
+      --line-strong:#d4dbe7;
+      --blue:#2f6fdd;
+      --blue-soft:#e8f2ff;
+      --green:#16a34a;
+      --green-soft:#e8f8ed;
+      --amber:#d97706;
+      --amber-soft:#fff3dc;
+      --red:#ef4444;
+      --red-soft:#feecec;
+      --shadow:0 16px 42px rgba(17,24,39,.08);
+      --shadow-soft:0 8px 24px rgba(17,24,39,.06);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-width:320px;
+      background:var(--page);
+      color:var(--text);
+      font-family:Pretendard,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",Arial,sans-serif;
+      -webkit-font-smoothing:antialiased;
+    }
+    button,input,textarea,select{font-family:inherit}
+    button{cursor:pointer}
+    .hidden{display:none!important}
+
+    .public-main{min-height:100vh;background:#fff}
+    .public-header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #eef0f5}
+    .public-header-inner{max-width:1280px;margin:0 auto;min-height:84px;padding:0 28px;display:grid;grid-template-columns:auto minmax(260px,430px) 1fr;gap:22px;align-items:center}
+    .logo{display:flex;align-items:center;gap:12px;font-weight:950;letter-spacing:-.7px;font-size:22px;color:#111827}
+    .logo-mark{width:46px;height:34px;border-radius:8px;background:linear-gradient(135deg,#4f46e5,#8b5cf6);display:grid;place-items:center;color:#fff;font-weight:950;font-size:9px;line-height:1}
+    .logo-mark span{display:block}
+    .logo b:last-child{color:var(--purple)}
+    .public-search{height:48px;border:1px solid #e0e5ee;border-radius:16px;display:flex;align-items:center;gap:10px;padding:0 16px;color:#9aa4b5;background:#fff}
+    .public-search input{border:0;outline:0;min-width:0;flex:1;color:#111827;background:transparent;font-size:14px}
+    .public-nav{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
+    .public-nav button,.public-actions button{border:0;background:transparent;color:#111827;font-weight:850;white-space:nowrap}
+    .public-nav button.active,.public-nav button:last-child{color:var(--purple)}
+    .public-actions{display:flex;align-items:center;gap:14px;font-size:14px;justify-self:end}
+    .public-actions .host{min-height:42px;padding:0 18px;border-radius:14px;background:var(--purple-soft);color:var(--purple)}
+    .role-pill{min-height:42px;padding:0 18px;border:0;border-radius:14px;background:var(--purple);color:#fff;font-weight:950}
+    .user-name{font-weight:900;color:#111827}
+
+    .public-hero{min-height:380px;background:linear-gradient(90deg,rgba(31,83,153,.94),rgba(55,151,188,.80)),radial-gradient(circle at 82% 20%,rgba(255,255,255,.32),transparent 25%),linear-gradient(135deg,#24418b,#45b5c8);display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:30px;align-items:center;padding:64px max(28px,calc((100vw - 1280px)/2 + 28px));overflow:hidden}
+    .public-hero-copy{color:#fff;max-width:720px}
+    .public-hero-copy p{margin:0 0 12px;font-weight:950;letter-spacing:.08em}
+    .public-hero-copy h1{margin:0 0 20px;font-size:clamp(34px,5vw,58px);line-height:1.08;font-weight:950;word-break:keep-all}
+    .public-hero-copy strong{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);font-size:20px}
+    .public-hero-buttons{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+    .public-hero-buttons button{border:0;border-radius:999px;min-height:44px;padding:0 20px;font-weight:950}
+    .public-hero-buttons button:first-child{background:#fff;color:#24418b}
+    .public-hero-buttons button:last-child{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28)}
+    .public-hero-visual{height:250px;border-radius:24px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:18px;backdrop-filter:blur(4px)}
+    .public-hero-visual span{display:grid;place-items:center;border-radius:18px;background:rgba(255,255,255,.18);color:#fff;font-size:28px;font-weight:950;letter-spacing:.04em}
+    .public-section{max-width:1280px;margin:0 auto;padding:34px 28px 70px}
+    .public-section-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;margin-bottom:18px}
+    .public-section-head h2{margin:0;color:#111827;font-size:24px}
+    .public-section-head p{margin:8px 0 0;color:#8a94a6;font-weight:700}
+    .public-section-head button{border:0;background:transparent;color:var(--purple);font-weight:950}
+    .public-card-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+    .public-card{background:#fff;border:1px solid #edf0f5;border-radius:14px;overflow:hidden;box-shadow:0 10px 28px rgba(17,24,39,.08);transition:.16s}
+    .public-card:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(17,24,39,.13)}
+    .public-card-image{height:138px;background:linear-gradient(135deg,#6d5dfc,#7dd3fc);display:grid;place-items:center;color:#fff}
+    .public-card:nth-child(2) .public-card-image{background:linear-gradient(135deg,#ffffff,#eef2ff)}
+    .public-card:nth-child(2) .public-card-image span{color:#111827}
+    .public-card:nth-child(3) .public-card-image{background:linear-gradient(135deg,#172033,#2563eb)}
+    .public-card:nth-child(4) .public-card-image{background:linear-gradient(135deg,#5f7f64,#f3a620)}
+    .public-card-image span{font-size:26px;font-weight:950;text-align:center;line-height:1.08}
+    .public-card-body{padding:16px}
+    .public-card-tag{margin:0 0 8px!important;color:var(--purple)!important;font-weight:950!important}
+    .public-card h3{margin:0 0 10px;color:#111827;font-size:17px;line-height:1.35;min-height:46px}
+    .public-card p{margin:0;color:#6b7280;font-size:13px;line-height:1.5}
+    .public-card button{margin-top:16px;border:0;border-radius:999px;background:var(--purple-soft);color:var(--purple);min-height:36px;padding:0 14px;font-weight:950}
+
+    .detail-wrap{max-width:1280px;margin:0 auto;padding:34px 28px 70px}
+    .detail-back{border:0;background:transparent;color:var(--purple);font-weight:950;margin-bottom:18px}
+    .detail-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+    .detail-main,.detail-side,.panel{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-soft)}
+    .detail-main{overflow:hidden}
+    .detail-banner{height:340px;padding:52px;display:flex;align-items:flex-end;color:#fff;background:linear-gradient(135deg,#111827,#2f6fdd 62%,#8b5cf6);position:relative}
+    .detail-banner:after{content:"";position:absolute;inset:auto -80px -130px auto;width:360px;height:360px;border-radius:50%;background:rgba(255,255,255,.14)}
+    .detail-banner h1{margin:0;font-size:42px;line-height:1.15;position:relative;z-index:1}
+    .detail-content{padding:26px}
+    .detail-content h2{margin:0 0 14px;font-size:22px}
+    .detail-content p{color:#5f6878;line-height:1.8}
+    .info-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+    .info-cell{border:1px solid var(--line);border-radius:14px;background:#f8fafc;padding:14px}
+    .info-cell span{display:block;color:var(--muted);font-size:12px;font-weight:900;margin-bottom:6px}
+    .info-cell strong{font-size:14px}
+    .detail-side{padding:20px;position:sticky;top:108px}
+    .ticket-box{background:#f8fafc;border:1px solid var(--line);border-radius:16px;padding:16px;margin:18px 0}
+    .ticket-box div{display:flex;justify-content:space-between;margin-top:10px;color:#5f6878;font-weight:800}
+    .primary-big{width:100%;border:0;border-radius:14px;background:var(--purple);color:#fff;min-height:52px;font-weight:950;font-size:16px}
+    .secondary-big{width:100%;border:1px solid var(--purple-line);border-radius:14px;background:#fff;color:var(--purple);min-height:48px;font-weight:950;margin-top:10px}
+    .tag-list{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+    .tag{border-radius:999px;background:var(--purple-soft);color:var(--purple);padding:6px 10px;font-size:12px;font-weight:950}
+
+    .form-page{max-width:980px;margin:0 auto;padding:34px 28px 70px}
+    .form-card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:28px}
+    .form-title{margin:0 0 8px;font-size:30px}
+    .form-sub{margin:0 0 24px;color:var(--sub)}
+    .step-line{height:72px;border:1px solid var(--line);border-radius:16px;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;margin-bottom:24px;background:#fff}
+    .step{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-weight:900}
+    .step span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#eef0f4}
+    .step.active{color:var(--purple)}
+    .step.active span{background:var(--purple);color:#fff}
+    .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+    .field{display:grid;gap:8px;margin-bottom:16px;color:#111827;font-weight:900}
+    .field input,.field textarea,.field select{width:100%;border:1px solid var(--line-strong);border-radius:12px;min-height:46px;padding:0 13px;font-size:15px;outline:0;background:#fff}
+    .field textarea{min-height:120px;padding:12px 13px;resize:vertical}
+    .upload-zone{border:1px dashed #b8c2d4;border-radius:16px;background:#f8fafc;padding:18px;color:#5f6878}
+    .form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+    .btn{border:1px solid var(--line-strong);background:#fff;color:#111827;border-radius:12px;min-height:44px;padding:0 16px;font-weight:950}
+    .btn.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+    .complete-card{text-align:center;background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:56px 28px}
+    .complete-icon{width:82px;height:82px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center;margin:0 auto 18px;font-size:42px;font-weight:950}
+    .complete-card h1{margin:0 0 10px;font-size:34px}
+    .complete-card p{margin:0 0 24px;color:var(--sub)}
+
+    .dash-shell{min-height:100vh;background:linear-gradient(180deg,#fbfcff 0%,#f4f6fb 100%)}
+    .dash-top{height:78px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:34px;padding:0 52px;position:sticky;top:0;z-index:30}
+    .dash-search{width:430px;height:48px;border:1px solid var(--line-strong);border-radius:16px;padding:0 16px;display:flex;align-items:center;gap:10px;color:#9aa4b5}
+    .dash-search input{border:0;outline:0;width:100%;font-size:15px}
+    .dash-actions{margin-left:auto;display:flex;align-items:center;gap:16px}
+    .dash-layout{max-width:1480px;margin:0 auto;padding:28px 42px 60px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:36px}
+    .dash-side{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-soft);min-height:720px;padding:34px 18px 22px;display:flex;flex-direction:column}
+    .dash-side h2{margin:0 14px 28px;font-size:25px}
+    .side-menu{display:grid;gap:8px}
+    .side-item{border:0;background:transparent;text-align:left;min-height:52px;border-radius:12px;padding:0 18px;display:flex;align-items:center;gap:12px;color:#323a4a;font-weight:850;font-size:15px;position:relative}
+    .side-item.active{background:var(--purple-soft);color:var(--purple)}
+    .side-item.active:before{content:"";position:absolute;left:-18px;top:9px;width:5px;height:34px;border-radius:0 6px 6px 0;background:var(--purple)}
+    .help-card{margin-top:auto;border:1px solid var(--purple-line);background:linear-gradient(180deg,#fff,#fbf9ff);border-radius:16px;padding:18px}
+    .help-card strong{display:block;margin-bottom:8px}
+    .help-card p{margin:0 0 14px;color:var(--sub);font-size:13px;line-height:1.6}
+    .help-card a{color:var(--purple);font-weight:950;text-decoration:none}
+    .dash-main{min-width:0}
+    .dash-head{padding:14px 4px 24px}
+    .dash-head h1{margin:0 0 10px;font-size:34px;line-height:1.15}
+    .dash-head p{margin:0;color:#4b5563;font-size:16px}
+    .summary{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-soft);display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden;margin-bottom:22px}
+    .metric-box{min-height:108px;padding:22px 28px;display:flex;align-items:center;gap:18px;position:relative}
+    .metric-box:not(:last-child):after{content:"";position:absolute;right:0;top:28px;width:1px;height:52px;background:#dfe3ea}
+    .metric-icon{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:950}
+    .metric-icon.p{background:#e9ddff;color:var(--purple)}
+    .metric-icon.o{background:#fff0cf;color:#f0a000}
+    .metric-icon.g{background:#dcf7e4;color:#14a63b}
+    .metric-icon.r{background:#ffe3e3;color:var(--red)}
+    .metric-icon.x{background:#eef1f5;color:#667085}
+    .metric-box span{display:block;color:#5f6878;font-weight:850;font-size:14px;margin-bottom:6px}
+    .metric-box strong{font-size:28px}
+    .toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px}
+    .select,.table-search{height:44px;border:1px solid var(--line-strong);border-radius:12px;background:#fff;padding:0 14px;color:#313949;font-size:15px;display:flex;align-items:center;gap:10px}
+    .select{min-width:150px;justify-content:space-between;font-weight:850}
+    .table-search{width:250px}
+    .table-search input{border:0;outline:0;width:100%}
+    .list-card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-soft);overflow:hidden}
+    .table-head,.list-row{display:grid;align-items:center;gap:18px;padding:0 24px}
+    .table-head{min-height:48px;color:#626b7a;font-size:13px;font-weight:950;background:#fbfcff;border-bottom:1px solid var(--line)}
+    .list-row{padding-top:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+    .list-row:last-child{border-bottom:0}
+    .applicant-grid{grid-template-columns:minmax(420px,1.4fr) 185px 155px 150px}
+    .admin-grid{grid-template-columns:minmax(420px,1.4fr) 230px 130px 160px 140px}
+    .judge-grid{grid-template-columns:minmax(400px,1.4fr) 170px 185px 140px 150px}
+    .contest-info{display:flex;align-items:center;gap:18px;min-width:0}
+    .thumb{width:126px;height:82px;border-radius:14px;display:flex;align-items:center;padding:15px;color:#fff;font-weight:950;font-size:16px;line-height:1.15;flex:0 0 auto;overflow:hidden}
+    .thumb.blue{background:radial-gradient(circle at 80% 80%,#6e87ff 0,#1c286e 52%,#070c2b 100%)}
+    .thumb.green{background:linear-gradient(135deg,#e6fff0,#8de7a8 54%,#0d8937);color:#07672d}
+    .thumb.purple{background:linear-gradient(135deg,#4e2bd7,#8b62ff 58%,#c4a8ff)}
+    .thumb.navy{background:linear-gradient(135deg,#06133f,#2237a9 60%,#8fa3ff)}
+    .mini-badge{display:inline-flex;align-items:center;min-height:22px;padding:3px 8px;border-radius:7px;font-size:12px;font-weight:950;margin-bottom:8px}
+    .badge-purple{background:#eee8ff;color:var(--purple)}
+    .badge-blue{background:var(--blue-soft);color:var(--blue)}
+    .badge-orange{background:var(--amber-soft);color:var(--amber)}
+    .badge-green{background:var(--green-soft);color:var(--green)}
+    .badge-gray{background:#eef0f4;color:#596273}
+    .badge-red{background:var(--red-soft);color:var(--red)}
+    .contest-title{font-size:20px;font-weight:950;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .contest-meta{margin-top:8px;color:#657085;font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .label{color:#697386;font-size:13px;font-weight:950;margin-bottom:7px}
+    .value{color:#202635;font-weight:750;font-size:15px;line-height:1.5}
+    .value.strong{color:var(--purple);font-size:23px;font-weight:950}
+    .value.red{color:var(--red);font-weight:950}
+    .action-btn{border:1.5px solid var(--purple);background:#fff;color:var(--purple);border-radius:10px;height:42px;min-width:126px;padding:0 16px;font-size:15px;font-weight:950;display:inline-flex;justify-content:center;align-items:center;gap:9px}
+    .action-btn.primary{background:var(--purple);color:#fff}
+    .guide-card{margin-top:16px;border:1px solid var(--purple-line);border-radius:18px;background:linear-gradient(90deg,#fbf9ff,#fff);padding:22px 24px;display:flex;align-items:center;gap:20px}
+    .guide-icon{width:58px;height:58px;border-radius:50%;background:#e9ddff;color:var(--purple);display:grid;place-items:center;font-size:28px;flex:0 0 auto}
+    .guide-card h3{margin:0 0 8px}
+    .guide-card ul{margin:0;padding-left:18px;color:#5f6878;line-height:1.65;font-size:14px;font-weight:650}
+    .guide-link{margin-left:auto;color:var(--purple);font-weight:950;text-decoration:none;white-space:nowrap}
+    .empty{padding:70px 20px;text-align:center;color:var(--sub)}
+    .empty h3{color:#111827}
+
+    .public-modal{position:fixed;inset:0;z-index:100;background:rgba(17,24,39,.46);display:grid;place-items:center;padding:20px}
+    .public-login{position:relative;width:min(440px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 24px 80px rgba(17,24,39,.28);display:grid;gap:14px}
+    .public-modal-close{position:absolute;right:14px;top:12px;border:0;background:transparent;font-size:28px;color:#7b8494}
+    .public-login h2{margin:10px 0 0;color:#111827;font-size:25px}
+    .public-login p{margin:0;color:#6b7280;line-height:1.55}
+    .public-role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .public-role-grid button{border:1px solid #e1e6ee;background:#f8fafc;border-radius:12px;min-height:66px;font-weight:950;color:#4b5563}
+    .public-role-grid button.active{border-color:var(--purple);background:var(--purple-soft);color:var(--purple)}
+    .public-login-submit{border:0;border-radius:12px;background:var(--purple);color:#fff;min-height:48px;font-weight:950}
+
+
+    .table-head.admin-grid,.list-row.admin-grid{
+      grid-template-columns:minmax(260px,1.25fr) minmax(150px,.8fr) 82px 112px 96px;
+      gap:12px;
+      padding-left:16px;
+      padding-right:16px;
+    }
+    .list-row.admin-grid .thumb{
+      width:104px;
+      height:72px;
+      font-size:13px;
+      border-radius:12px;
+      padding:12px;
+    }
+    .list-row.admin-grid .contest-title{
+      font-size:17px;
+      white-space:normal;
+      line-height:1.32;
+    }
+    .list-row.admin-grid .contest-meta{
+      white-space:normal;
+      font-size:12px;
+    }
+    .list-row.admin-grid .value{
+      font-size:13px;
+    }
+    .list-row.admin-grid .value.strong{
+      font-size:18px;
+    }
+    .list-row.admin-grid .action-btn{
+      min-width:86px;
+      padding:0 10px;
+      font-size:13px;
+    }
+    .dash-layout{
+      grid-template-columns:240px minmax(0,1fr);
+      gap:28px;
+    }
+
+
+
+    .table-head.judge-grid,.list-row.judge-grid{
+      grid-template-columns:minmax(300px,1.25fr) 130px 160px 110px 112px;
+      gap:10px;
+      padding-left:16px;
+      padding-right:16px;
+    }
+    .list-row.judge-grid .thumb{
+      width:104px;
+      height:72px;
+      font-size:13px;
+      border-radius:12px;
+      padding:12px;
+    }
+    .list-row.judge-grid .contest-title{
+      font-size:17px;
+      white-space:normal;
+      line-height:1.32;
+    }
+    .list-row.judge-grid .contest-meta{
+      white-space:normal;
+      font-size:12px;
+    }
+    .list-row.judge-grid .value{
+      font-size:13px;
+    }
+    .list-row.judge-grid .action-btn{
+      min-width:98px;
+      padding:0 8px;
+      font-size:13px;
+    }
+    .list-card{
+      max-width:100%;
+      overflow:hidden;
+    }
+    .dash-main{
+      overflow:hidden;
+    }
+
+    .logo.icon-only{
+      width:56px;
+      justify-content:center;
+    }
+    .logo.icon-only .logo-mark{
+      width:48px;
+      height:40px;
+    }
+    .dash-top{
+      justify-content:space-between;
+    }
+    .dash-logo{
+      min-width:230px;
+    }
+    .dash-logo-text{
+      color:#111827;
+      font-weight:950;
+      font-size:20px;
+      line-height:1.05;
+      letter-spacing:.02em;
+    }
+
+
+    .dash-side h2{
+      letter-spacing:-.4px;
+    }
+    .dash-side h2:where(:not(:lang(ko))){
+      letter-spacing:.02em;
+    }
+
+
+    .dash-logo-icon-only{
+      min-width:48px;
+      width:48px;
+    }
+    .dash-logo-icon-only .logo-mark{
+      margin-right:0;
+    }
+    .dash-side .side-menu:first-child,
+    .dash-side > .side-menu{
+      margin-top:0;
+    }
+    .dash-side:not(:has(h2)){
+      padding-top:28px;
+    }
+
+
+    .dash-top > div:first-child:empty{
+      width:1px;
+      min-width:1px;
+    }
+
+
+    .dash-logo-icon-only{
+      min-width:48px;
+      width:48px;
+    }
+    .dash-logo-icon-only .logo-mark{
+      margin-right:0;
+    }
+
+    .create-contest-grid{
+      max-width:980px;
+    }
+    .create-contest-grid .form-card{
+      border-radius:22px;
+      border:1px solid #dde3ef;
+      box-shadow:0 18px 46px rgba(17,24,39,.08);
+      background:#fff;
+    }
+
+    .create-field-table,
+    .create-criteria-table{
+      border-radius:18px;
+      border:1px solid #dce3ef;
+      background:#fff;
+      overflow:hidden;
+    }
+    .create-field-table .table-head,
+    .create-criteria-table .table-head{
+      min-height:52px;
+      background:linear-gradient(180deg,#fbfcff 0%,#f5f7fb 100%);
+      color:#4b5563;
+      font-weight:950;
+      border-bottom:1px solid #dce3ef;
+    }
+    .create-field-grid{
+      grid-template-columns:minmax(260px,1fr) 170px 130px;
+    }
+    .create-criteria-grid{
+      grid-template-columns:150px minmax(320px,1fr) 100px 120px;
+    }
+    .create-field-table .list-row,
+    .create-criteria-table .list-row{
+      padding:14px 24px;
+      background:#fff;
+    }
+    .create-field-table .list-row:nth-child(odd),
+    .create-criteria-table .list-row:nth-child(odd){
+      background:#fbfcff;
+    }
+    .create-field-table input,
+    .create-field-table select,
+    .create-criteria-table input,
+    .create-criteria-table select,
+    .create-add-grid input,
+    .create-add-grid select{
+      min-height:44px;
+      border:1px solid #d5dce8;
+      border-radius:12px;
+      background:#fff;
+      padding:0 13px;
+      font-size:14px;
+      font-weight:750;
+      color:#111827;
+      outline:0;
+      transition:border-color .16s, box-shadow .16s, background-color .16s;
+    }
+    .create-field-table input:focus,
+    .create-field-table select:focus,
+    .create-criteria-table input:focus,
+    .create-criteria-table select:focus,
+    .create-add-grid input:focus,
+    .create-add-grid select:focus{
+      border-color:var(--purple);
+      box-shadow:0 0 0 4px rgba(109,93,252,.12);
+    }
+    .create-field-table select,
+    .create-criteria-table select,
+    .create-add-grid select{
+      color:var(--purple);
+      font-weight:950;
+      background:linear-gradient(180deg,#fff,#faf9ff);
+    }
+    .create-add-grid{
+      gap:12px;
+      background:#f8fafc;
+      border:1px dashed #cbd5e1;
+      border-radius:16px;
+      padding:14px;
+    }
+    .create-contest-grid h2{
+      letter-spacing:-.5px;
+    }
+
+
+    .criteria-contest-list{
+      display:grid;
+      gap:18px;
+    }
+    .criteria-contest-card{
+      background:#fff;
+      border:1px solid #dde3ef;
+      border-radius:20px;
+      box-shadow:0 14px 36px rgba(17,24,39,.07);
+      overflow:hidden;
+    }
+    .criteria-contest-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:18px;
+      padding:20px 22px;
+      background:linear-gradient(180deg,#fff 0%,#fbfcff 100%);
+      border-bottom:1px solid #e3e7ef;
+    }
+    .criteria-table{
+      display:grid;
+    }
+    .criteria-table-head,
+    .criteria-table-row{
+      display:grid;
+      grid-template-columns:70px 150px 90px minmax(280px,1fr) 130px;
+      align-items:center;
+      gap:16px;
+      padding:14px 22px;
+    }
+    .criteria-table-head{
+      min-height:48px;
+      background:#f8fafc;
+      color:#647084;
+      font-size:13px;
+      font-weight:950;
+      border-bottom:1px solid #e3e7ef;
+    }
+    .criteria-table-row{
+      border-bottom:1px solid #edf0f5;
+      background:#fff;
+    }
+    .criteria-table-row:last-child{
+      border-bottom:0;
+    }
+    .criteria-table-row:nth-child(odd){
+      background:#fbfcff;
+    }
+    .criteria-table-row strong{
+      color:var(--purple);
+      font-size:20px;
+      font-weight:950;
+    }
+    .criteria-table-row b{
+      color:#111827;
+      font-size:16px;
+      font-weight:950;
+    }
+    .criteria-table-row span{
+      color:#111827;
+      font-weight:950;
+    }
+    .criteria-table-row p{
+      margin:0;
+      color:#5f6878;
+      line-height:1.55;
+      font-size:14px;
+      font-weight:650;
+    }
+    .criteria-table-row em{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-height:28px;
+      border-radius:8px;
+      background:var(--purple-soft);
+      color:var(--purple);
+      font-size:12px;
+      font-style:normal;
+      font-weight:950;
+    }
+
+
+    /* 새 공모전 만들기 정렬 보정 */
+    .create-contest-grid{
+      max-width:1080px;
+      width:100%;
+    }
+    .dash-main:has(.create-contest-grid) .step-line{
+      max-width:1080px;
+      width:100%;
+    }
+    .create-contest-grid .form-card{
+      width:100%;
+      padding:30px;
+    }
+    .create-contest-grid .form-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      column-gap:18px;
+      row-gap:18px;
+      align-items:start;
+    }
+    .create-contest-grid .field{
+      margin-bottom:18px;
+    }
+    .create-contest-grid .field input,
+    .create-contest-grid .field select{
+      width:100%;
+    }
+
+    .create-field-grid{
+      grid-template-columns:minmax(0,1fr) 170px 130px !important;
+      gap:16px !important;
+      align-items:center;
+    }
+    .create-criteria-grid{
+      grid-template-columns:150px minmax(0,1fr) 100px 120px !important;
+      gap:16px !important;
+      align-items:center;
+    }
+    .create-field-table .table-head,
+    .create-criteria-table .table-head,
+    .create-field-table .list-row,
+    .create-criteria-table .list-row{
+      padding-left:24px !important;
+      padding-right:24px !important;
+    }
+    .create-field-table input,
+    .create-field-table select,
+    .create-criteria-table input,
+    .create-criteria-table select{
+      width:100%;
+      box-sizing:border-box;
+    }
+    .create-add-grid{
+      display:grid !important;
+      grid-template-columns:minmax(0,1fr) 170px 130px !important;
+      gap:16px !important;
+      align-items:center;
+      padding:14px 24px !important;
+      margin-top:12px;
+      border-radius:16px;
+    }
+    .create-add-grid input,
+    .create-add-grid select{
+      width:100%;
+      box-sizing:border-box;
+    }
+    .create-contest-grid textarea{
+      width:100%;
+    }
+    @media (max-width:900px){
+      .create-contest-grid .form-grid,
+      .create-field-grid,
+      .create-criteria-grid,
+      .create-add-grid{
+        grid-template-columns:1fr !important;
+      }
+      .dash-main:has(.create-contest-grid) .step-line{
+        grid-template-columns:1fr;
+        height:auto;
+        padding:12px;
+        gap:8px;
+      }
+    }
+
+
+    .create-criteria-add{
+      border-color:#c7d2fe;
+      background:linear-gradient(180deg,#fbfaff,#f8fafc);
+    }
+    .create-criteria-add input,
+    .create-criteria-add select{
+      min-height:44px;
+      border:1px solid #d5dce8;
+      border-radius:12px;
+      padding:0 13px;
+      font-weight:750;
+      outline:0;
+    }
+    .create-criteria-add input:focus,
+    .create-criteria-add select:focus{
+      border-color:var(--purple);
+      box-shadow:0 0 0 4px rgba(109,93,252,.12);
+    }
+
+
+    .assign-layout{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) 300px;
+      gap:18px;
+      align-items:start;
+    }
+    .assign-main-card,
+    .assign-side-card{
+      background:#fff;
+      border:1px solid #dde3ef;
+      border-radius:20px;
+      box-shadow:0 14px 36px rgba(17,24,39,.07);
+      overflow:hidden;
+    }
+    .assign-main-card{
+      padding:0;
+    }
+    .assign-side-card{
+      padding:20px;
+    }
+    .assign-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:16px;
+      padding:22px 24px;
+      border-bottom:1px solid #e5eaf2;
+      background:linear-gradient(180deg,#fff 0%,#fbfcff 100%);
+    }
+    .assign-head h2,
+    .assign-side-card h2{
+      margin:0 0 8px;
+      color:#111827;
+      font-size:20px;
+      letter-spacing:-.4px;
+    }
+    .assign-head p,
+    .assign-side-card p{
+      margin:0;
+      color:#667085;
+      line-height:1.55;
+      font-size:14px;
+      font-weight:650;
+    }
+    .assign-table{
+      display:grid;
+    }
+    .assign-table-head,
+    .assign-row{
+      display:grid;
+      grid-template-columns:minmax(260px,1.2fr) 120px minmax(260px,1fr) 110px 116px;
+      gap:14px;
+      align-items:center;
+      padding:14px 24px;
+    }
+    .assign-table-head{
+      min-height:48px;
+      background:#f8fafc;
+      border-bottom:1px solid #e5eaf2;
+      color:#647084;
+      font-size:13px;
+      font-weight:950;
+    }
+    .assign-row{
+      border-bottom:1px solid #edf0f5;
+      background:#fff;
+    }
+    .assign-row:last-child{
+      border-bottom:0;
+    }
+    .assign-row:nth-child(odd){
+      background:#fbfcff;
+    }
+    .judge-selects{
+      display:grid;
+      gap:8px;
+    }
+    .judge-selects select{
+      width:100%;
+      min-height:38px;
+      border:1px solid #d5dce8;
+      border-radius:10px;
+      background:#fff;
+      padding:0 10px;
+      color:#111827;
+      font-size:13px;
+      font-weight:750;
+      outline:0;
+    }
+    .judge-selects select:focus{
+      border-color:var(--purple);
+      box-shadow:0 0 0 4px rgba(109,93,252,.12);
+    }
+    .judge-candidate{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      padding:13px 0;
+      border-bottom:1px solid #edf0f5;
+    }
+    .judge-candidate:last-child{
+      border-bottom:0;
+    }
+    .judge-candidate strong{
+      display:block;
+      color:#111827;
+      font-weight:950;
+      margin-bottom:3px;
+    }
+    .judge-candidate span{
+      color:#667085;
+      font-size:13px;
+      font-weight:700;
+    }
+    .judge-candidate em{
+      min-width:48px;
+      text-align:center;
+      border-radius:999px;
+      background:var(--purple-soft);
+      color:var(--purple);
+      padding:6px 9px;
+      font-size:12px;
+      font-style:normal;
+      font-weight:950;
+    }
+    @media (max-width:1200px){
+      .assign-layout{
+        grid-template-columns:1fr;
+      }
+      .assign-table-head{
+        display:none;
+      }
+      .assign-row{
+        grid-template-columns:1fr;
+        align-items:start;
+      }
+    }
+
+
+    .applicant-flow-grid{
+      grid-template-columns:minmax(360px,1.4fr) 185px minmax(260px,.9fr) 130px;
+    }
+    .app-flow{
+      display:flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    .app-flow span{
+      min-height:28px;
+      display:inline-flex;
+      align-items:center;
+      border-radius:999px;
+      padding:0 10px;
+      background:#eef2f7;
+      color:#647084;
+      font-size:12px;
+      font-weight:950;
+    }
+    .app-flow span.done{
+      background:var(--purple-soft);
+      color:var(--purple);
+    }
+    .app-flow i{
+      width:18px;
+      height:2px;
+      border-radius:999px;
+      background:#d8deea;
+      display:inline-block;
+    }
+
+    .application-manage-grid{
+      grid-template-columns:minmax(320px,1.3fr) 170px 110px 130px 230px;
+      gap:14px;
+    }
+    .doc-status{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+    }
+    .application-manage-card .list-row{
+      align-items:center;
+    }
+
+    .result-publish-card{
+      background:#fff;
+      border:1px solid var(--purple-line);
+      border-radius:20px;
+      box-shadow:0 14px 36px rgba(17,24,39,.07);
+      padding:22px 24px;
+      display:grid;
+      grid-template-columns:auto minmax(0,1fr) auto;
+      align-items:center;
+      gap:20px;
+    }
+    .result-publish-card h3{
+      margin:0 0 8px;
+      color:#111827;
+      font-size:20px;
+    }
+    .result-publish-card p{
+      margin:0;
+      color:#667085;
+      line-height:1.55;
+      font-weight:650;
+    }
+    .publish-step{
+      margin-top:14px;
+      display:flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    .publish-step span{
+      min-height:30px;
+      display:inline-flex;
+      align-items:center;
+      border-radius:999px;
+      padding:0 12px;
+      background:#eef2f7;
+      color:#647084;
+      font-size:12px;
+      font-weight:950;
+    }
+    .publish-step span.done{
+      background:#e8f8ed;
+      color:#16a34a;
+    }
+    .publish-step i{
+      width:24px;
+      height:2px;
+      border-radius:999px;
+      background:#d8deea;
+    }
+    .result-manage-grid{
+      grid-template-columns:150px minmax(260px,1fr) 120px 130px 160px 120px;
+      gap:14px;
+    }
+
+    @media (max-width:1200px){
+      .applicant-flow-grid,
+      .application-manage-grid,
+      .result-manage-grid{
+        grid-template-columns:1fr!important;
+      }
+      .result-publish-card{
+        grid-template-columns:1fr;
+        align-items:start;
+      }
+    }
+
+
+    .assignment-by-contest{
+      display:grid;
+      gap:18px;
+    }
+    .contest-assignment-card,
+    .assign-candidate-panel{
+      background:#fff;
+      border:1px solid #dde3ef;
+      border-radius:20px;
+      box-shadow:0 14px 36px rgba(17,24,39,.07);
+      overflow:hidden;
+    }
+    .contest-assignment-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:16px;
+      padding:22px 24px;
+      border-bottom:1px solid #e5eaf2;
+      background:linear-gradient(180deg,#fff 0%,#fbfcff 100%);
+    }
+    .contest-assignment-head h2{
+      margin:10px 0 6px;
+      color:#111827;
+      font-size:20px;
+      letter-spacing:-.4px;
+    }
+    .contest-assignment-head p{
+      margin:0;
+      color:#667085;
+      font-size:14px;
+      font-weight:650;
+    }
+    .assignment-inner-table{
+      display:grid;
+    }
+    .assignment-inner-head,
+    .assignment-inner-row{
+      display:grid;
+      grid-template-columns:minmax(250px,1.2fr) 120px minmax(150px,.8fr) minmax(150px,.8fr) minmax(150px,.8fr) 96px;
+      gap:12px;
+      align-items:center;
+      padding:14px 24px;
+    }
+    .assignment-inner-head{
+      min-height:48px;
+      background:#f8fafc;
+      border-bottom:1px solid #e5eaf2;
+      color:#647084;
+      font-size:13px;
+      font-weight:950;
+    }
+    .assignment-inner-row{
+      border-bottom:1px solid #edf0f5;
+      background:#fff;
+    }
+    .assignment-inner-row:last-child{
+      border-bottom:0;
+    }
+    .assignment-inner-row:nth-child(odd){
+      background:#fbfcff;
+    }
+    .assignment-inner-row select{
+      width:100%;
+      min-height:38px;
+      border:1px solid #d5dce8;
+      border-radius:10px;
+      background:#fff;
+      padding:0 10px;
+      color:#111827;
+      font-size:13px;
+      font-weight:750;
+      outline:0;
+    }
+    .assignment-inner-row select:focus{
+      border-color:var(--purple);
+      box-shadow:0 0 0 4px rgba(109,93,252,.12);
+    }
+    .assign-candidate-panel{
+      margin-top:18px;
+      padding:20px 22px;
+    }
+    .assign-candidate-panel h2{
+      margin:0 0 6px;
+      font-size:20px;
+    }
+    .assign-candidate-panel p{
+      margin:0 0 14px;
+      color:#667085;
+      font-size:14px;
+      font-weight:650;
+    }
+    .candidate-list{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:10px;
+    }
+    .judge-candidate.compact{
+      border:1px solid #edf0f5;
+      border-radius:14px;
+      padding:14px;
+      background:#fbfcff;
+    }
+    @media (max-width:1200px){
+      .contest-assignment-head{
+        flex-direction:column;
+      }
+      .assignment-inner-head{
+        display:none;
+      }
+      .assignment-inner-row{
+        grid-template-columns:1fr;
+        align-items:start;
+      }
+      .candidate-list{
+        grid-template-columns:1fr;
+      }
+    }
+
+
+    .contest-assign-grid{
+      grid-template-columns:minmax(300px,1.35fr) minmax(160px,.75fr) minmax(160px,.75fr) minmax(160px,.75fr) 90px !important;
+    }
+
+
+    /* 심사위원 배정 칸 잘림 보정 */
+    .contest-assignment-card{
+      overflow:hidden;
+    }
+    .assignment-inner-head.contest-assign-grid,
+    .assignment-inner-row.contest-assign-grid{
+      grid-template-columns:minmax(260px,1.15fr) minmax(140px,.75fr) minmax(140px,.75fr) minmax(140px,.75fr) 104px !important;
+      gap:10px !important;
+      padding-left:18px !important;
+      padding-right:18px !important;
+    }
+    .assignment-inner-row.contest-assign-grid select{
+      width:100%;
+      min-width:0;
+      font-size:13px;
+      padding-left:10px;
+      padding-right:26px;
+    }
+    .assignment-inner-row.contest-assign-grid .action-btn{
+      width:100%;
+      min-width:0;
+      height:40px;
+      padding:0 8px;
+      font-size:13px;
+      white-space:nowrap;
+    }
+    .assignment-inner-row.contest-assign-grid .contest-title{
+      white-space:normal;
+      line-height:1.35;
+      font-size:18px;
+    }
+
+    @media (max-width:1350px){
+      .public-header-inner{grid-template-columns:auto 1fr auto}
+
+      .public-hero{grid-template-columns:1fr}
+      .public-hero-visual{display:none}
+      .public-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .detail-grid,.dash-layout{grid-template-columns:1fr}
+      .summary{grid-template-columns:repeat(2,1fr)}
+      .table-head{display:none}
+      .list-row{grid-template-columns:1fr!important;align-items:start}
+      .dash-layout{grid-template-columns:1fr}
+
+
+      .criteria-contest-head{
+        align-items:flex-start;
+        flex-direction:column;
+      }
+      .criteria-table-head{
+        display:none;
+      }
+      .criteria-table-row{
+        grid-template-columns:1fr;
+        gap:8px;
+      }
+
+      .create-field-grid,
+      .create-criteria-grid,
+      .create-add-grid{
+        grid-template-columns:1fr!important;
+      }
+
+      .dash-side{min-height:auto}
+    }
+    @media (max-width:700px){
+      .public-header-inner{grid-template-columns:1fr;padding:14px}
+      .public-actions{overflow-x:auto}
+      .public-hero{padding:42px 18px}
+      .public-card-grid,.form-grid,.info-row{grid-template-columns:1fr}
+      .public-section-head{align-items:flex-start;flex-direction:column}
+      .dash-top{padding:14px;height:auto;flex-wrap:wrap}
+      .dash-layout{padding:18px 14px}
+      .summary{grid-template-columns:1fr}
+      .metric-box:after{display:none}
+    }
+  </style>
+</head>
+<body>
+  <aside style="padding:9px 18px;background:#1d2942;color:white;text-align:center;font-size:13px">포트폴리오 프로토타입 · 예시 데이터를 사용하며 변경 내용은 현재 브라우저에 저장됩니다.</aside>
+  <div id="app"></div>
+
+  <script>
+    const contests = [
+      {
+        id: "idea",
+        title: "2026 아이디어 언체인드 공모전",
+        shortTitle: "IDEA\\nUNCHAINED",
+        category: "아이디어/기획",
+        host: "미래창조재단",
+        period: "2026.05.01 ~ 2026.06.15",
+        applyPeriod: "2026.05.01 (금) ~ 2026.06.15 (월) 18:00",
+        reviewPeriod: "2026.06.16 (화) ~ 2026.06.25 (목)",
+        resultDate: "2026.06.30 (화)",
+        status: "접수중",
+        field: "기획 · 서비스 개선",
+        applicants: 482,
+        thumb: "blue",
+        desc: "생활 속 문제를 창의적인 서비스 아이디어로 해결하는 공모전입니다. 신청자는 제안 배경, 핵심 아이디어, 기대효과를 작성하고 지정된 제출서류를 첨부합니다.",
+        docs: ["참가신청서", "아이디어 신청서", "개인정보 수집·이용 동의서"],
+        tags: ["#아이디어", "#기획", "#서비스"]
+      },
+      {
+        id: "green",
+        title: "2026 그린 이노베이션 챌린지",
+        shortTitle: "GREEN\\nINNOVATION\\nCHALLENGE",
+        category: "기술/아이디어",
+        host: "친환경산업진흥원",
+        period: "2026.04.10 ~ 2026.05.20",
+        applyPeriod: "2026.04.10 (금) ~ 2026.05.20 (수) 18:00",
+        reviewPeriod: "2026.05.21 (목) ~ 2026.06.10 (수)",
+        resultDate: "2026.06.15 (월)",
+        status: "접수중",
+        field: "친환경 · 기술",
+        applicants: 573,
+        thumb: "green",
+        desc: "탄소중립과 친환경 생활 실천을 위한 기술 또는 캠페인 아이디어를 모집합니다. 실현 가능성과 사회적 파급효과를 중심으로 평가합니다.",
+        docs: ["신청서", "기술/아이디어 설명서", "팀 소개서"],
+        tags: ["#친환경", "#기술", "#ESG"]
+      },
+      {
+        id: "startup",
+        title: "2026 청년 스타트업 콘테스트",
+        shortTitle: "YOUTH\\nSTARTUP\\nCONTEST",
+        category: "창업/스타트업",
+        host: "한국창업진흥원",
+        period: "2026.03.02 ~ 2026.04.03",
+        applyPeriod: "2026.03.02 (월) ~ 2026.04.03 (금) 18:00",
+        reviewPeriod: "2026.04.04 (토) ~ 2026.04.20 (월)",
+        resultDate: "2026.04.24 (금)",
+        status: "심사중",
+        field: "창업 · 비즈니스",
+        applicants: 231,
+        thumb: "purple",
+        desc: "청년 창업팀의 비즈니스 모델과 실행 전략을 평가하는 공모전입니다. 시장성, 차별성, 성장 가능성을 중심으로 심사합니다.",
+        docs: ["신청서", "사업계획서", "발표자료"],
+        tags: ["#창업", "#스타트업", "#비즈니스"]
+      },
+      {
+        id: "design",
+        title: "2026 UX·UI 디자인 어워드",
+        shortTitle: "UX·UI\\nDESIGN\\nAWARD",
+        category: "디자인",
+        host: "디자인협회",
+        period: "2026.01.20 ~ 2026.02.28",
+        applyPeriod: "2026.01.20 (화) ~ 2026.02.28 (토)",
+        reviewPeriod: "2026.03.01 (일) ~ 2026.03.15 (일)",
+        resultDate: "2026.03.20 (금)",
+        status: "발표완료",
+        field: "디자인 · UX/UI",
+        applicants: 318,
+        thumb: "navy",
+        desc: "사용자 경험을 개선하는 웹/앱 디자인 결과물을 모집합니다. 완성도, 접근성, 사용성, 시각적 일관성을 중심으로 평가합니다.",
+        docs: ["작품 설명서", "디자인 시안", "프로토타입 링크"],
+        tags: ["#디자인", "#UX", "#UI"]
+      }
+    ];
+
+    let state = {
+      view: "main",
+      role: "guest",
+      selectedRole: "applicant",
+      currentContest: contests[0],
+      adminMenu: "공모전 관리",
+      judgeMenu: "배정된 심사",
+      judgeReviewTarget: null,
+      modal: false,
+      userName: "예시 참가자"
+    };
+
+    const storageKey = "contestflow_demo_applications";
+    function loadApps(){
+      try { return JSON.parse(localStorage.getItem(storageKey) || "[]"); }
+      catch(e){ return []; }
+    }
+    function saveApps(apps){ localStorage.setItem(storageKey, JSON.stringify(apps)); }
+    let applications = loadApps();
+
+    const judgeTasks = [
+      { contest: contests[0], applicant:"예시 제출자", team:"개인", submit:"2026.05.15 (금) 16:42", deadline:"2026.06.25 (목) 23:59", status:"미평가" },
+      { contest: contests[1], applicant:"에코플로우", team:"팀", submit:"2026.05.12 (화) 11:03", deadline:"2026.06.10 (수) 23:59", status:"평가중" },
+      { contest: contests[2], applicant:"넥스트웨이브", team:"팀", submit:"2026.03.28 (토) 15:21", deadline:"2026.04.18 (토) 23:59", status:"제출완료" }
+    ];
+
+
+    const reviewStorageKey = "contestflow_demo_reviews";
+    function loadReviews(){
+      try { return JSON.parse(localStorage.getItem(reviewStorageKey) || "[]"); }
+      catch(e){ return []; }
+    }
+    function saveReviews(reviews){ localStorage.setItem(reviewStorageKey, JSON.stringify(reviews)); }
+    let completedReviews = loadReviews();
+    function reviewKey(index){
+      const t = judgeTasks[index];
+      return `${t.contest.id}:${t.applicant}`;
+    }
+    function isReviewCompleted(index){
+      return completedReviews.includes(reviewKey(index));
+    }
+    function taskDisplayStatus(index){
+      const t = judgeTasks[index];
+      return isReviewCompleted(index) ? "제출완료" : t.status;
+    }
+    function submitReview(index){
+      const key = reviewKey(index);
+      if(!completedReviews.includes(key)){
+        completedReviews.push(key);
+        saveReviews(completedReviews);
+      }
+      alert("평가서가 저장되었습니다.");
+      state.judgeReviewTarget = null;
+      state.judgeMenu = "심사 완료";
+      setView("judge");
+    }
+
+    const app = document.getElementById("app");
+
+    function escapeHtml(v){
+      return String(v).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+    function todayText(){
+      const d = new Date();
+      const days = ["일","월","화","수","목","금","토"];
+      const pad = n => String(n).padStart(2,"0");
+      return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} (${days[d.getDay()]}) ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+    function setView(view){ state.view=view; render(); window.scrollTo(0,0); }
+    function openDetail(id){ state.currentContest = contests.find(c=>c.id===id) || contests[0]; setView("detail"); }
+    function openApply(){ if(state.role==="guest") state.role="applicant"; setView("apply"); }
+    function openModal(role="applicant"){ state.selectedRole=role; state.modal=true; render(); }
+    function closeModal(){ state.modal=false; render(); }
+    function loginAs(role){
+      state.role = role;
+      state.modal = false;
+      if(role === "admin") setView("admin");
+      else if(role === "judge") setView("judge");
+      else setView("main");
+    }
+
+    function PublicHeader(){
+      const logged = state.role !== "guest";
+      return `
+        <header class="public-header">
+          <div class="public-header-inner">
+            <button class="logo icon-only" onclick="setView('main')" style="border:0;background:transparent;padding:0" aria-label="CONTESTFLOW 홈">
+              <span class="logo-mark"><span>CONTEST</span><span>FLOW</span></span>
+            </button>
+            <label class="public-search">
+              <span>⌕</span>
+              <input placeholder="참여하고 싶은 공모전을 검색해 보세요" />
+            </label>            <div class="public-actions">
+              ${
+                logged
+                ? `<span class="user-name">${state.userName}님</span>
+                   <button onclick="setView('mypage')">마이페이지</button>
+                   <button class="host" onclick="state.role='guest';setView('main')">로그아웃</button>`
+                : `<button onclick="openModal('applicant')">로그인</button>
+                   <button onclick="openModal('applicant')">회원가입</button>
+`
+              }
+            </div>
+          </div>
+        </header>
+      `;
+    }
+
+    function MainPage(){
+      return `
+        <div class="public-main">
+          ${PublicHeader()}
+          <section class="public-hero">
+            <div class="public-hero-copy">
+              <p>CONTEST MANAGEMENT PLATFORM</p>
+              <h1>공모전 접수부터<br />심사와 결과 발표까지 한 번에</h1>
+              <strong>신청자 · 관리자 · 심사위원 통합 플랫폼</strong>
+              <div class="public-hero-buttons">
+                <button onclick="document.getElementById('contestList').scrollIntoView({behavior:'smooth'})">공모전 둘러보기</button>
+              </div>
+            </div>
+            <div class="public-hero-visual">
+              <span>APPLY</span>
+              <span>REVIEW</span>
+              <span>SCORE</span>
+              <span>RESULT</span>
+            </div>
+          </section>
+          <section id="contestList" class="public-section">
+            <div class="public-section-head">
+              <div>
+                <h2>진행 중인 공모전</h2>
+                <p>공모전을 선택하면 상세 페이지로 이동하고, 신청서를 작성할 수 있습니다.</p>
+              </div>
+              <button onclick="alert('전체 공모전 목록입니다.')">전체보기 ›</button>
+            </div>
+            <div class="public-card-grid">
+              ${contests.map(c=>`
+                <article class="public-card">
+                  <div class="public-card-image"><span>${c.shortTitle.replaceAll("\\n","<br>")}</span></div>
+                  <div class="public-card-body">
+                    <p class="public-card-tag">${c.category}</p>
+                    <h3>${c.title}</h3>
+                    <p>${c.host} · ${c.period}</p>
+                    <button onclick="openDetail('${c.id}')">상세보기</button>
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+          </section>
+        </div>
+        ${LoginModal()}
+      `;
+    }
+
+    function DetailPage(){
+      const c = state.currentContest;
+      return `
+        <div class="public-main">
+          ${PublicHeader()}
+          <main class="detail-wrap">
+            <button class="detail-back" onclick="setView('main')">‹ 공모전 목록으로 돌아가기</button>
+            <div class="detail-grid">
+              <section class="detail-main">
+                <div class="detail-banner">
+                  <h1>${c.title}<br /><span style="font-size:24px;font-weight:800;opacity:.9">${c.shortTitle.replaceAll("\\n"," ")}</span></h1>
+                </div>
+                <div class="detail-content">
+                  <div class="tag-list">
+                    ${c.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
+                  </div>
+                  <h2>공모전 소개</h2>
+                  <p>${c.desc}</p>
+                  <div class="info-row">
+                    <div class="info-cell"><span>주최</span><strong>${c.host}</strong></div>
+                    <div class="info-cell"><span>분야</span><strong>${c.field}</strong></div>
+                    <div class="info-cell"><span>심사 기간</span><strong>${c.reviewPeriod}</strong></div>
+                    <div class="info-cell"><span>결과 발표</span><strong>${c.resultDate}</strong></div>
+                  </div>
+                  <h2 style="margin-top:28px">제출 서류</h2>
+                  <ul style="color:#5f6878;line-height:1.9">
+                    ${c.docs.map(d=>`<li>${d}</li>`).join("")}
+                  </ul>
+                </div>
+              </section>
+              <aside class="detail-side">
+                <span class="mini-badge badge-purple">${c.status}</span>
+                <h2 style="margin:12px 0 4px">${c.title}</h2>
+                <p style="margin:0;color:#6b7280">${c.host}</p>
+                <div class="ticket-box">
+                  <strong>접수 정보</strong>
+                  <div><span>접수 기간</span><span>${c.applyPeriod}</span></div>
+                  <div><span>현재 신청자</span><span>${c.applicants}명</span></div>
+                  <div><span>신청 비용</span><span>무료</span></div>
+                </div>
+                <button class="primary-big" onclick="openApply()">신청하기</button>
+                <button class="secondary-big" onclick="setView('mypage')">마이페이지에서 신청 확인</button>
+              </aside>
+            </div>
+          </main>
+        </div>
+        ${LoginModal()}
+      `;
+    }
+
+    function ApplyPage(){
+      const c = state.currentContest;
+      return `
+        <div class="public-main">
+          ${PublicHeader()}
+          <main class="form-page">
+            <button class="detail-back" onclick="openDetail('${c.id}')">‹ 상세 페이지로 돌아가기</button>
+            <div class="step-line">
+              <div class="step active"><span>1</span>공모전 선택</div>
+              <div class="step active"><span>2</span>신청서 작성</div>
+              <div class="step"><span>3</span>신청 완료</div>
+            </div>
+            <form class="form-card" onsubmit="submitApplication(event)">
+              <h1 class="form-title">공모전 신청서 작성</h1>
+              <p class="form-sub">${c.title} 신청에 필요한 정보를 입력해 주세요.</p>
+              <div class="form-grid">
+                <label class="field">신청자명
+                  <input id="applicantName" required placeholder="예시 참가자" value="예시 참가자" />
+                </label>
+                <label class="field">연락처
+                  <input id="phone" required placeholder="010-0000-0000" />
+                </label>
+              </div>
+              <label class="field">이메일
+                <input id="email" type="email" required placeholder="participant@example.invalid" />
+              </label>
+              <label class="field">작품/아이디어 제목
+                <input id="workTitle" required placeholder="제출할 아이디어 제목을 입력하세요" />
+              </label>
+              <label class="field">신청 내용
+                <textarea id="workDesc" required placeholder="제안 배경, 핵심 내용, 기대효과를 작성하세요."></textarea>
+              </label>
+              <div class="field">제출 파일
+                <div class="upload-zone">
+                  📎 파일 업로드 영역<br />
+                  <small>실제 파일 업로드 대신 발표용 화면에서는 제출서류 첨부 상태로 표시됩니다.</small>
+                </div>
+              </div>
+              <label style="display:flex;gap:8px;align-items:center;font-weight:850;color:#111827">
+                <input type="checkbox" required /> 개인정보 수집 및 공모전 유의사항에 동의합니다.
+              </label>
+              <div class="form-actions">
+                <button type="button" class="btn" onclick="openDetail('${c.id}')">취소</button>
+                <button type="submit" class="btn primary">최종 제출</button>
+              </div>
+            </form>
+          </main>
+        </div>
+      `;
+    }
+
+    function submitApplication(e){
+      e.preventDefault();
+      const c = state.currentContest;
+      const name = document.getElementById("applicantName").value.trim() || "예시 참가자";
+      const workTitle = document.getElementById("workTitle").value.trim();
+      const appItem = {
+        id: Date.now(),
+        contestId: c.id,
+        title: c.title,
+        shortTitle: c.shortTitle,
+        thumb: c.thumb,
+        host: c.host,
+        category: c.category,
+        applicantName: name,
+        workTitle: workTitle,
+        date: todayText(),
+        status: "접수 완료",
+        result: "심사 예정"
+      };
+      applications = [appItem, ...applications];
+      saveApps(applications);
+      setView("complete");
+    }
+
+    function CompletePage(){
+      return `
+        <div class="public-main">
+          ${PublicHeader()}
+          <main class="form-page">
+            <div class="complete-card">
+              <div class="complete-icon">✓</div>
+              <h1>신청이 완료되었습니다</h1>
+              <p>제출한 신청서는 마이페이지의 신청 내역에서 확인할 수 있습니다.</p>
+              <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+                <button class="btn primary" onclick="setView('mypage')">마이페이지에서 확인</button>
+                <button class="btn" onclick="setView('main')">메인으로 이동</button>
+              </div>
+            </div>
+          </main>
+        </div>
+      `;
+    }
+
+    function LoginModal(){
+      if(!state.modal) return "";
+      return `
+        <div class="public-modal">
+          <div class="public-login">
+            <button class="public-modal-close" onclick="closeModal()">×</button>
+            <div class="logo icon-only" style="justify-content:flex-start;margin:0 0 8px 0;align-self:start">
+              <span class="logo-mark"><span>CONTEST</span><span>FLOW</span></span>
+            </div>
+            <h2 style="margin-top:0">역할을 선택해 로그인</h2>
+            <p>발표 시연을 위해 신청자, 관리자, 심사위원 화면으로 바로 이동할 수 있습니다.</p>
+            <div class="public-role-grid">
+              <button class="${state.selectedRole==='applicant'?'active':''}" onclick="state.selectedRole='applicant';render()">신청자</button>
+              <button class="${state.selectedRole==='admin'?'active':''}" onclick="state.selectedRole='admin';render()">주최자</button>
+              <button class="${state.selectedRole==='judge'?'active':''}" onclick="state.selectedRole='judge';render()">심사위원</button>
+            </div>
+            <button class="public-login-submit" onclick="loginAs(state.selectedRole)">로그인</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function DashTop(roleLabel){
+      const centerText = roleLabel === "심사위원" ? "JUDGE CENTER" : roleLabel === "주최자" ? "HOST CENTER" : "MY PAGE";
+      const displayName = "예시 참가자님";
+      return `
+        <header class="dash-top">
+          <button class="logo dash-logo" onclick="setView('main')" style="border:0;background:transparent;padding:0" aria-label="CONTESTFLOW 홈">
+            <span class="logo-mark"><span>CONTEST</span><span>FLOW</span></span>
+            <span class="dash-logo-text">${centerText}</span>
+          </button>
+          <div class="dash-actions">
+            <span class="user-name">${displayName}</span>
+            <button class="role-pill">${roleLabel}</button>
+          </div>
+        </header>
+      `;
+    }
+
+    function Sidebar(items, active, clickPrefix){
+      return `
+        <aside class="dash-side">
+          <div class="side-menu">
+            ${items.map(item=>`
+              <button class="side-item ${item===active?'active':''}" onclick="${clickPrefix}('${item}')">
+                <span>${sideIcon(item)}</span><span>${item}</span>
+              </button>
+            `).join("")}
+          </div>
+          <div class="help-card">
+            <strong>도움이 필요하신가요?</strong>
+            <p>자주 묻는 질문과 1:1 문의를 확인해 보세요.</p>
+            <a href="#">고객센터 바로가기 ›</a>
+          </div>
+        </aside>
+      `;
+    }
+    function sideIcon(item){
+      if(item.includes("새 공모전")) return "＋";
+      if(item.includes("신청")||item.includes("공모전")||item.includes("배정")) return "▤";
+      if(item.includes("관심")) return "♡";
+      if(item.includes("알림")) return "♧";
+      if(item.includes("심사위원")||item.includes("정보")) return "♙";
+      if(item.includes("결과")) return "📢";
+      if(item.includes("문의")) return "☏";
+      if(item.includes("평가")) return "☷";
+      return "•";
+    }
+
+    function Mypage(){
+      const items = ["신청 내역","관심 공모전","알림","내 정보 수정"];
+      const rows = applications;
+      return `
+        <div class="dash-shell">
+          ${DashTop("신청자")}
+          <main class="dash-layout">
+            ${Sidebar(items,"신청 내역","setApplicantMenu")}
+            <section class="dash-main">
+              <div class="dash-head">
+                <h1>신청 내역</h1>
+                <p>내가 신청한 공모전의 접수, 심사, 결과 발표 상태를 확인할 수 있습니다.</p>
+              </div>
+
+              <div class="summary">
+                <div class="metric-box"><div class="metric-icon p">▤</div><div><span>전체 신청</span><strong>${rows.length}건</strong></div></div>
+                <div class="metric-box"><div class="metric-icon x">📄</div><div><span>접수 완료</span><strong>${rows.filter(a=>a.status==="접수 완료").length}건</strong></div></div>
+                <div class="metric-box"><div class="metric-icon o">⌛</div><div><span>심사 예정</span><strong>${rows.length ? rows.filter(a=>a.result!=="결과 발표").length : 0}건</strong></div></div>
+                <div class="metric-box"><div class="metric-icon g">✓</div><div><span>결과 발표</span><strong>${rows.filter(a=>a.result==="결과 발표").length}건</strong></div></div>
+              </div>
+
+              <div class="toolbar">
+                <button class="select">전체 상태 <span>⌄</span></button>
+                <button class="select">신청일 최신순 <span>⌄</span></button>
+              </div>
+
+              <div class="list-card applicant-status-card">
+                ${
+                  rows.length
+                  ? `<div class="table-head applicant-flow-grid">
+                      <div>공모전 정보</div>
+                      <div>신청일</div>
+                      <div>진행 단계</div>
+                      <div>관리</div>
+                    </div>
+                    ${rows.map(a=>`
+                      <div class="list-row applicant-flow-grid">
+                        <div class="contest-info">
+                          <div class="thumb ${a.thumb}">${a.shortTitle.replaceAll("\\n","<br>")}</div>
+                          <div>
+                            <span class="mini-badge badge-purple">신청 완료</span>
+                            <div class="contest-title">${escapeHtml(a.title)}</div>
+                            <div class="contest-meta">작품명 ${escapeHtml(a.workTitle)} ㅣ ${escapeHtml(a.category)}</div>
+                          </div>
+                        </div>
+                        <div>
+                          <div class="label">신청일</div>
+                          <div class="value">${a.date}</div>
+                        </div>
+                        <div class="app-flow">
+                          <span class="done">접수 완료</span>
+                          <i></i>
+                          <span>심사 예정</span>
+                          <i></i>
+                          <span>결과 대기</span>
+                        </div>
+                        <button class="action-btn">신청서 보기 ›</button>
+                      </div>
+                    `).join("")}`
+                  : `<div class="empty"><h3>신청한 공모전이 없습니다.</h3><p>메인페이지에서 공모전을 선택해 신청서를 작성해 보세요.</p><button class="btn primary" onclick="setView('main')">공모전 보러가기</button></div>`
+                }
+              </div>
+
+              <div class="guide-card" style="margin-top:16px">
+                <div class="guide-icon">ℹ</div>
+                <div>
+                  <h3>신청 이후 진행 흐름</h3>
+                  <ul>
+                    <li>신청서 제출 후 주최자가 제출서류를 확인합니다.</li>
+                    <li>심사위원 배정 후 심사가 진행되며, 결과 발표 시 이 화면에서 확인할 수 있습니다.</li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+          </main>
+        </div>
+      `;
+    }
+    function setApplicantMenu(item){
+      if(item==="신청 내역") setView("mypage");
+      else alert(`${item} 화면은 발표용 메뉴로 표시만 연결했습니다.`);
+    }
+
+    function AdminPage(){
+      const items = ["공모전 관리","새 공모전 만들기","신청서 관리","심사위원 배정","결과 발표 관리","문의 관리","내 정보 수정"];
+      return `
+        <div class="dash-shell">
+          ${DashTop("주최자")}
+          <main class="dash-layout">
+            ${Sidebar(items,state.adminMenu,"setAdminMenu")}
+            <section class="dash-main">${AdminContent()}</section>
+          </main>
+        </div>
+      `;
+    }
+    function setAdminMenu(item){ state.adminMenu=item; setView("admin"); }
+
+    function AdminContent(){
+      if(state.adminMenu==="공모전 관리") return AdminContestManage();
+      if(state.adminMenu==="새 공모전 만들기") return AdminCreateContest();
+      if(state.adminMenu==="신청서 관리") return AdminApplications();
+      if(state.adminMenu==="심사위원 배정") return AdminAssign();
+      if(state.adminMenu==="결과 발표 관리") return AdminResults();
+      if(state.adminMenu==="문의 관리") return AdminInquiry();
+      return UserEdit("주최자");
+    }
+    function AdminContestManage(){
+      return `
+        <div class="dash-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px">
+          <div>
+            <h1>공모전 관리</h1>
+            <p>진행 중인 공모전의 현황을 한눈에 확인하고 효율적으로 운영할 수 있습니다.</p>
+          </div>
+          <button class="btn primary" onclick="setAdminMenu('새 공모전 만들기')">새 공모전 만들기</button>
+        </div>
+        <div class="summary">
+          <div class="metric-box"><div class="metric-icon p">▤</div><div><span>진행 중 공모전</span><strong>3건</strong></div></div>
+          <div class="metric-box"><div class="metric-icon o">👥</div><div><span>전체 신청자</span><strong>1,286명</strong></div></div>
+          <div class="metric-box"><div class="metric-icon g">◔</div><div><span>심사 진행률</span><strong>58%</strong></div></div>
+          <div class="metric-box"><div class="metric-icon x">📢</div><div><span>발표 완료</span><strong>12건</strong></div></div>
+        </div>
+        <div class="toolbar">
+          <button class="select">전체 상태 <span>⌄</span></button>
+          <div style="display:flex;gap:12px">
+            <label class="table-search"><input placeholder="공모전명으로 검색" /><span>⌕</span></label>
+            <button class="select">최신순 <span>⌄</span></button>
+          </div>
+        </div>
+        <div class="list-card">
+          <div class="table-head admin-grid"><div>공모전 정보</div><div>모집 기간 / 진행 단계</div><div>신청자 수</div><div>심사 상태</div><div>관리</div></div>
+          ${contests.slice(0,3).map((c,i)=>`
+            <div class="list-row admin-grid">
+              <div class="contest-info">
+                <div class="thumb ${i===0?'navy':c.thumb}">${c.shortTitle.replaceAll("\\n","<br>")}</div>
+                <div>
+                  <span class="mini-badge ${i===0?'badge-purple':i===1?'badge-orange':'badge-green'}">${i===0?'접수중':i===1?'심사중':'발표완료'}</span>
+                  <div class="contest-title">${c.title}</div>
+                  <div class="contest-meta">주최 ${c.host} ㅣ 분야 ${c.category}</div>
+                </div>
+              </div>
+              <div><div class="value">${c.applyPeriod}</div><div class="contest-meta">${i===0?'접수 중':i===1?'심사 진행 중':'발표 완료'}</div></div>
+              <div class="value strong">${c.applicants}명</div>
+              <div><span class="mini-badge ${i===0?'badge-orange':i===1?'badge-green':'badge-blue'}">${i===0?'심사 대기':i===1?'심사 진행 중':'발표 완료'}</span><div class="value">${i===0?'0%':i===1?'65% (3/5단계)':'100%'}</div></div>
+              <button class="action-btn">관리하기 ›</button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+    function AdminCreateContest(){
+      const applicationFields = [
+        ["신청자명", "텍스트", "필수"],
+        ["연락처", "텍스트", "필수"],
+        ["아이디어 제목", "텍스트", "필수"],
+        ["신청 내용", "장문 입력", "필수"],
+        ["제출 파일", "파일 첨부", "필수"]
+      ];
+      const typeOptions = ["텍스트", "장문 입력", "파일 첨부", "날짜", "이메일", "연락처", "선택형"];
+      const requiredOptions = ["필수", "선택"];
+      return `
+        <div class="dash-head">
+          <h1>새 공모전 만들기</h1>
+          <p>공모전 기본 정보, 신청서 항목, 제출서류, 심사기준을 한 번에 설정합니다.</p>
+        </div>
+
+        <div class="step-line" style="margin-bottom:18px">
+          <div class="step active"><span>1</span>기본 정보</div>
+          <div class="step active"><span>2</span>신청서 설정</div>
+          <div class="step active"><span>3</span>심사기준 설정</div>
+        </div>
+
+        <div class="detail-grid create-contest-grid" style="grid-template-columns:minmax(0,1fr);align-items:start">
+          <section class="form-card">
+            <h2 style="margin:0 0 18px">공모전 정보 입력</h2>
+            <div class="form-grid">
+              <label class="field">공모전명
+                <input placeholder="예: 2026 AI 혁신 아이디어 공모전" />
+              </label>
+              <label class="field">공모전 분야
+                <select>
+                  <option>아이디어/기획</option>
+                  <option>창업/비즈니스</option>
+                  <option>디자인</option>
+                  <option>AI·데이터</option>
+                  <option>친환경/기술</option>
+                </select>
+              </label>
+              <label class="field">접수 시작일
+                <input type="date" />
+              </label>
+              <label class="field">접수 종료일
+                <input type="date" />
+              </label>
+            </div>
+            <label class="field">공모전 소개
+              <textarea placeholder="공모전 목적, 모집 대상, 주요 평가 방향을 입력하세요."></textarea>
+            </label>
+
+            <h2 style="margin:26px 0 18px">신청서 항목 설정</h2>
+            <div class="list-card create-field-table" style="box-shadow:none;margin-bottom:16px">
+              <div class="table-head create-field-grid">
+                <div>항목명</div><div>입력 유형</div><div>필수 여부</div>
+              </div>
+              ${applicationFields.map(row=>`
+                <div class="list-row create-field-grid">
+                  <input value="${row[0]}" />
+                  <select style="min-height:38px">
+                    ${typeOptions.map(opt=>`<option ${opt===row[1] ? "selected" : ""}>${opt}</option>`).join("")}
+                  </select>
+                  <select style="min-height:38px">
+                    ${requiredOptions.map(opt=>`<option ${opt===row[2] ? "selected" : ""}>${opt}</option>`).join("")}
+                  </select>
+                </div>
+              `).join("")}
+            </div>
+            <div class="form-grid create-add-grid" style="grid-template-columns:1fr 150px 120px;margin-bottom:0">
+              <input placeholder="추가 항목명 입력" />
+              <select>
+                ${typeOptions.map(opt=>`<option>${opt}</option>`).join("")}
+              </select>
+              <select>
+                ${requiredOptions.map(opt=>`<option>${opt}</option>`).join("")}
+              </select>
+            </div>
+            <button class="btn" style="margin-top:10px">+ 신청 항목 추가</button>
+
+            <h2 style="margin:26px 0 18px">심사기준 설정</h2>
+            <div class="list-card create-criteria-table" id="criteriaTable" style="box-shadow:none">
+              <div class="table-head create-criteria-grid">
+                <div>기준명</div><div>설명</div><div>배점</div><div>사용 여부</div>
+              </div>
+              ${[
+                ["창의성", "새로운 관점과 차별화된 아이디어인지 평가", "30점"],
+                ["실현 가능성", "제안 내용이 실제로 구현 가능한지 평가", "25점"],
+                ["완성도", "제출 자료의 구체성과 구성 완성도 평가", "25점"],
+                ["기대효과", "사회적·사업적 파급효과와 활용 가능성 평가", "20점"]
+              ].map((row,i)=>`
+                <div class="list-row create-criteria-grid">
+                  <input value="${row[0]}" />
+                  <input value="${row[1]}" />
+                  <input value="${row[2].replace('점','')}" />
+                  <select>
+                    <option selected>사용</option>
+                    <option>미사용</option>
+                  </select>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="create-add-grid create-criteria-add" style="grid-template-columns:150px minmax(0,1fr) 100px 120px;margin-top:12px">
+              <input id="newCriteriaName" placeholder="기준명 입력" />
+              <input id="newCriteriaDesc" placeholder="평가 설명 입력" />
+              <input id="newCriteriaScore" type="number" min="0" max="100" placeholder="배점" />
+              <select id="newCriteriaUse">
+                <option>사용</option>
+                <option>미사용</option>
+              </select>
+            </div>
+            <button class="btn" style="margin-top:10px" onclick="addCriteriaRow()">+ 심사기준 추가</button>
+
+            <div class="form-actions">
+              <button class="btn" onclick="setAdminMenu('공모전 관리')">취소</button>
+              <button class="btn primary" onclick="alert('새 공모전과 심사기준이 저장되었습니다.');setAdminMenu('공모전 관리')">공모전 생성</button>
+            </div>
+          </section>
+</div>
+      `;
+    }
+
+    function addCriteriaRow(){
+      const table = document.getElementById("criteriaTable");
+      if(!table) return;
+
+      const nameInput = document.getElementById("newCriteriaName");
+      const descInput = document.getElementById("newCriteriaDesc");
+      const scoreInput = document.getElementById("newCriteriaScore");
+      const useSelect = document.getElementById("newCriteriaUse");
+
+      const name = nameInput.value.trim() || "새 심사기준";
+      const desc = descInput.value.trim() || "평가 설명을 입력하세요.";
+      const score = scoreInput.value.trim() || "10";
+      const use = useSelect.value;
+
+      const row = document.createElement("div");
+      row.className = "list-row create-criteria-grid";
+      row.innerHTML = `
+        <input value="${escapeHtml(name)}" />
+        <input value="${escapeHtml(desc)}" />
+        <input value="${escapeHtml(score)}" />
+        <select>
+          <option ${use === "사용" ? "selected" : ""}>사용</option>
+          <option ${use === "미사용" ? "selected" : ""}>미사용</option>
+        </select>
+      `;
+
+      table.appendChild(row);
+
+      nameInput.value = "";
+      descInput.value = "";
+      scoreInput.value = "";
+      useSelect.value = "사용";
+    }
+
+    function AdminApplications(){
+      const fallbackRows = [
+        {title:"2026 아이디어 언체인드 공모전",applicantName:"예시 제출자",workTitle:"지역 문제 해결 플랫폼",date:"2026.05.20 (수) 14:32",status:"접수 완료", category:"아이디어/기획"},
+        {title:"2026 그린 이노베이션 챌린지",applicantName:"에코플로우",workTitle:"탄소 절감 캠페인",date:"2026.05.10 (일) 11:08",status:"심사중", category:"친환경/기술"},
+        {title:"2026 청년 스타트업 콘테스트",applicantName:"넥스트웨이브",workTitle:"AI 기반 학습 도우미",date:"2026.04.28 (화) 15:21",status:"심사중", category:"창업/비즈니스"}
+      ];
+      const rows = applications.length ? applications.map(a=>({
+        title:a.title,
+        applicantName:a.applicantName,
+        workTitle:a.workTitle,
+        date:a.date,
+        status:a.status,
+        category:a.category
+      })) : fallbackRows;
+
+      return `
+        <div class="dash-head">
+          <h1>신청서 관리</h1>
+          <p>접수된 신청서, 제출서류, 심사 배정 상태를 확인합니다.</p>
+        </div>
+
+        <div class="summary">
+          <div class="metric-box"><div class="metric-icon p">📄</div><div><span>전체 신청서</span><strong>${rows.length}건</strong></div></div>
+          <div class="metric-box"><div class="metric-icon g">✓</div><div><span>서류 확인</span><strong>${Math.max(rows.length-1,0)}건</strong></div></div>
+          <div class="metric-box"><div class="metric-icon o">♙</div><div><span>배정 대기</span><strong>1건</strong></div></div>
+          <div class="metric-box"><div class="metric-icon x">⌛</div><div><span>심사 진행</span><strong>${rows.filter(r=>r.status==="심사중").length}건</strong></div></div>
+        </div>
+
+        <div class="toolbar">
+          <button class="select">전체 공모전 <span>⌄</span></button>
+          <div style="display:flex;gap:12px">
+            <label class="table-search"><input placeholder="신청자 또는 작품명 검색" /><span>⌕</span></label>
+            <button class="select">접수일 최신순 <span>⌄</span></button>
+          </div>
+        </div>
+
+        <div class="list-card application-manage-card">
+          <div class="table-head application-manage-grid">
+            <div>신청 정보</div>
+            <div>제출서류</div>
+            <div>접수 상태</div>
+            <div>심사 상태</div>
+            <div>관리</div>
+          </div>
+          ${rows.map((r,i)=>`
+            <div class="list-row application-manage-grid">
+              <div>
+                <span class="mini-badge badge-purple">${escapeHtml(r.category || "공모전")}</span>
+                <div class="contest-title">${escapeHtml(r.workTitle)}</div>
+                <div class="contest-meta">${escapeHtml(r.title)} ㅣ 신청자/팀 ${escapeHtml(r.applicantName)} ㅣ ${escapeHtml(r.date)}</div>
+              </div>
+              <div class="doc-status">
+                <span class="mini-badge badge-green">신청서</span>
+                <span class="mini-badge ${i===0?'badge-orange':'badge-green'}">${i===0?'확인 필요':'첨부 완료'}</span>
+              </div>
+              <span class="mini-badge badge-blue">${escapeHtml(r.status || "접수 완료")}</span>
+              <span class="mini-badge ${i===0?'badge-orange':'badge-green'}">${i===0?'배정 대기':'심사 진행 중'}</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="action-btn">상세보기 ›</button>
+                <button class="action-btn ${i===0?'primary':''}" onclick="setAdminMenu('심사위원 배정')">${i===0?'배정하기':'배정확인'} ›</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+    function AdminAssign(){
+      const contestAssignments = [
+        {
+          contest: "2026 아이디어 언체인드 공모전",
+          field: "아이디어/기획",
+          assigned: false,
+          judges: ["김민준 / 기획", "정서연 / 서비스", "한도윤 / 데이터"]
+        },
+        {
+          contest: "2026 그린 이노베이션 챌린지",
+          field: "친환경/기술",
+          assigned: true,
+          judges: ["오지훈 / ESG", "박서윤 / 기술", "이하린 / 기획"]
+        },
+        {
+          contest: "2026 청년 스타트업 콘테스트",
+          field: "창업/비즈니스",
+          assigned: true,
+          judges: ["박도윤 / 창업", "최지우 / 투자", "강민서 / 서비스"]
+        }
+      ];
+
+      return `
+        <div class="dash-head">
+          <h1>심사위원 배정</h1>
+          <p>신청자별이 아닌 공모전별로 심사위원을 배정합니다.</p>
+        </div>
+
+        <div class="summary">
+          <div class="metric-box"><div class="metric-icon p">♙</div><div><span>등록 심사위원</span><strong>8명</strong></div></div>
+          <div class="metric-box"><div class="metric-icon o">▤</div><div><span>배정 필요 공모전</span><strong>1건</strong></div></div>
+          <div class="metric-box"><div class="metric-icon g">✓</div><div><span>배정된 공모전</span><strong>2건</strong></div></div>
+          <div class="metric-box"><div class="metric-icon x">☷</div><div><span>기본 배정 인원</span><strong>3명</strong></div></div>
+        </div>
+
+        <div class="assignment-by-contest">
+          ${contestAssignments.map(group=>`
+            <section class="contest-assignment-card">
+              <div class="contest-assignment-head">
+                <div>
+                  <span class="mini-badge badge-purple">${group.field}</span>
+                  <h2>${group.contest}</h2>
+                  <p>공모전 단위로 심사위원 3명을 배정합니다.</p>
+                </div>
+                ${group.assigned ? `` : `<span class="mini-badge badge-orange">배정 필요</span>`}
+              </div>
+
+              <div class="assignment-inner-table">
+                <div class="assignment-inner-head contest-assign-grid">
+                  <div>공모전</div>
+                  <div>심사위원 1</div>
+                  <div>심사위원 2</div>
+                  <div>심사위원 3</div>
+                  <div>관리</div>
+                </div>
+
+                <div class="assignment-inner-row contest-assign-grid">
+                  <div>
+                    <div class="contest-title">${group.contest}</div>
+                    <div class="contest-meta">${group.field} · 공모전 전체 신청서에 동일 기준 적용</div>
+                  </div>
+                  ${group.judges.map(j=>`
+                    <select>
+                      <option selected>${j}</option>
+                      <option>김민준 / 기획</option>
+                      <option>정서연 / 서비스</option>
+                      <option>박도윤 / 창업</option>
+                      <option>최지우 / 투자</option>
+                      <option>오지훈 / ESG</option>
+                      <option>이하린 / 기획</option>
+                    </select>
+                  `).join("")}
+                  ${group.assigned ? `<span class="value" style="color:#8b95a5">-</span>` : `<button class="action-btn primary" onclick="alert('해당 공모전에 심사위원이 배정되었습니다.')">배정 ›</button>`}
+                </div>
+              </div>
+            </section>
+          `).join("")}
+        </div>
+
+        <div class="assign-candidate-panel">
+          <div>
+            <h2>심사위원 후보</h2>
+            <p>전문분야와 현재 배정 건수를 참고해 공모전 단위로 배정합니다.</p>
+          </div>
+          <div class="candidate-list">
+            ${[
+              ["김민준", "기획", "2건"],
+              ["정서연", "서비스", "1건"],
+              ["박도윤", "창업", "3건"],
+              ["최지우", "투자", "2건"],
+              ["오지훈", "ESG", "1건"],
+              ["이하린", "기획", "2건"]
+            ].map(j=>`
+              <article class="judge-candidate compact">
+                <div>
+                  <strong>${j[0]}</strong>
+                  <span>${j[1]} 전문</span>
+                </div>
+                <em>${j[2]}</em>
+              </article>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+    function AdminResults(){
+      const resultRows = [
+        ["예시 제출자", "지역 문제 해결 플랫폼", "92.5점", "발표 대상", "최종 검토 완료"],
+        ["박서준", "AI 기반 학습 도우미", "88.5점", "수상 후보", "심사위원 확인 필요"],
+        ["에코플로우", "친환경 공유 서비스", "84.5점", "수상 후보", "최종 검토 중"]
+      ];
+
+      return `
+        <div class="dash-head">
+          <h1>결과 발표 관리</h1>
+          <p>심사 점수를 자동 집계하고 발표 전 검토 상태를 관리합니다.</p>
+        </div>
+
+        <div class="summary">
+          <div class="metric-box"><div class="metric-icon p">☷</div><div><span>집계 대상</span><strong>371건</strong></div></div>
+          <div class="metric-box"><div class="metric-icon g">✓</div><div><span>검토 완료</span><strong>286건</strong></div></div>
+          <div class="metric-box"><div class="metric-icon o">⌛</div><div><span>확인 필요</span><strong>85건</strong></div></div>
+          <div class="metric-box"><div class="metric-icon x">📢</div><div><span>발표 상태</span><strong>대기</strong></div></div>
+        </div>
+
+        <div class="result-publish-card">
+          <div class="guide-icon">📢</div>
+          <div>
+            <h3>2026 아이디어 언체인드 공모전 결과 발표 준비</h3>
+            <p>심사위원별 평가 누락 여부와 평균 점수를 확인한 뒤 결과를 발표할 수 있습니다.</p>
+            <div class="publish-step">
+              <span class="done">점수 집계</span>
+              <i></i>
+              <span class="done">서류 검토</span>
+              <i></i>
+              <span>결과 발표 대기</span>
+            </div>
+          </div>
+          <button class="action-btn primary" onclick="alert('결과가 발표되었습니다. 신청자 마이페이지에서 확인할 수 있습니다.')">결과 발표하기 ›</button>
+        </div>
+
+        <div class="list-card result-manage-card" style="margin-top:16px">
+          <div class="table-head result-manage-grid">
+            <div>신청자/팀</div>
+            <div>제출작</div>
+            <div>평균 점수</div>
+            <div>결과 상태</div>
+            <div>검토 상태</div>
+            <div>관리</div>
+          </div>
+          ${resultRows.map((row,i)=>`
+            <div class="list-row result-manage-grid">
+              <div class="value">${row[0]}</div>
+              <div class="contest-title">${row[1]}</div>
+              <div class="value strong">${row[2]}</div>
+              <span class="mini-badge ${i===0?'badge-green':'badge-blue'}">${row[3]}</span>
+              <span class="mini-badge ${i===0?'badge-green':i===1?'badge-orange':'badge-purple'}">${row[4]}</span>
+              ${row[4]==="최종 검토 완료" ? `<span class="value" style="color:#8b95a5">-</span>` : `<button class="action-btn">검토하기 ›</button>`}
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="guide-card" style="margin-top:16px">
+          <div class="guide-icon">✓</div>
+          <div>
+            <h3>발표 전 확인 항목</h3>
+            <ul>
+              <li>심사위원 평가 누락 여부와 평균 점수를 확인합니다.</li>
+              <li>발표 대상자의 신청서와 신청 정보를 최종 검토합니다.</li>
+              <li>확정 후 신청자 마이페이지에 결과가 공개됩니다.</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+    function AdminInquiry(){
+      return `
+        <div class="dash-head"><h1>문의 관리</h1><p>신청자 문의와 답변 상태를 관리합니다.</p></div>
+        <div class="list-card">
+          ${["제출 파일 수정이 가능한가요?","신청서 임시저장은 어디서 확인하나요?","결과 발표일이 언제인가요?"].map((q,i)=>`
+            <div class="list-row" style="grid-template-columns:1fr 160px 140px">
+              <div><div class="contest-title">${q}</div><div class="contest-meta">신청자 문의 · ${i+1}시간 전</div></div>
+              <span class="mini-badge ${i===0?'badge-orange':'badge-green'}">${i===0?'답변 대기':'답변 완료'}</span>
+              <button class="action-btn">답변하기 ›</button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function JudgePage(){
+      const items = ["배정된 심사","심사 완료","평가 기준","알림","내 정보 수정"];
+      return `
+        <div class="dash-shell">
+          ${DashTop("심사위원")}
+          <main class="dash-layout">
+            ${Sidebar(items,state.judgeMenu,"setJudgeMenu")}
+            <section class="dash-main">${JudgeContent()}</section>
+          </main>
+        </div>
+      `;
+    }
+    function setJudgeMenu(item){ state.judgeMenu=item; state.judgeReviewTarget=null; setView("judge"); }
+    function openJudgeReview(index){ state.judgeReviewTarget=index; state.judgeMenu="배정된 심사"; setView("judge"); }
+    function JudgeContent(){
+      if(state.judgeReviewTarget !== null) return JudgeReviewForm(judgeTasks[state.judgeReviewTarget]);
+      if(state.judgeMenu==="배정된 심사") return JudgeTasks();
+      if(state.judgeMenu==="심사 완료") return JudgeDone();
+      if(state.judgeMenu==="평가 기준") return JudgeCriteria();
+      if(state.judgeMenu==="알림") return NoticeList();
+      return UserEdit("심사위원");
+    }
+    function JudgeTasks(){
+      const completedCount = judgeTasks.filter((t,i)=>taskDisplayStatus(i)==="제출완료").length;
+      const progressCount = judgeTasks.filter((t,i)=>taskDisplayStatus(i)==="평가중").length;
+      const pendingCount = judgeTasks.filter((t,i)=>taskDisplayStatus(i)==="미평가").length;
+      return `
+        <div class="dash-head"><h1>배정된 심사</h1><p>회원님께 배정된 공모전의 출품작을 확인하고 공정하게 심사해 주세요.</p></div>
+        <div class="summary">
+          <div class="metric-box"><div class="metric-icon p">▤</div><div><span>전체 배정</span><strong>${judgeTasks.length}건</strong></div></div>
+          <div class="metric-box"><div class="metric-icon o">⌛</div><div><span>심사 진행중</span><strong>${progressCount}건</strong></div></div>
+          <div class="metric-box"><div class="metric-icon g">✓</div><div><span>완료</span><strong>${completedCount}건</strong></div></div>
+          <div class="metric-box"><div class="metric-icon r">⏰</div><div><span>미평가</span><strong>${pendingCount}건</strong></div></div>
+        </div>
+        <div class="toolbar"><button class="select">전체 상태 <span>⌄</span></button><button class="select">마감일 빠른순 <span>⌄</span></button></div>
+        <div class="list-card">
+          <div class="table-head judge-grid"><div>공모전 정보</div><div>제출일</div><div>심사 마감일</div><div>현재 상태</div><div>심사</div></div>
+          ${judgeTasks.map((t,i)=>{
+            const displayStatus = taskDisplayStatus(i);
+            return `
+            <div class="list-row judge-grid">
+              <div class="contest-info">
+                <div class="thumb ${t.contest.thumb}">${t.contest.shortTitle.replaceAll("\\n","<br>")}</div>
+                <div><span class="mini-badge badge-purple">진행중</span><div class="contest-title">${t.contest.title}</div><div class="contest-meta">${t.team==="팀"?"팀명":"지원자"} ${t.applicant}</div></div>
+              </div>
+              <div><div class="label">제출일</div><div class="value">${t.submit}</div></div>
+              <div><div class="label">심사 마감일</div><div class="value red">${t.deadline}</div></div>
+              <span class="mini-badge ${displayStatus==="미평가"?"badge-gray":displayStatus==="평가중"?"badge-blue":"badge-green"}">${displayStatus}</span>
+              <button class="action-btn ${displayStatus==="미평가"||displayStatus==="평가중"?"primary":""}" onclick="openJudgeReview(${i})">${displayStatus==="미평가"?"심사하기":displayStatus==="평가중"?"심사하기":"평가서 보기"} ›</button>
+            </div>
+          `}).join("")}
+        </div>
+        <div class="guide-card">
+          <div class="guide-icon">🛡</div>
+          <div><h3>공정한 심사를 부탁드립니다</h3><ul><li>심사 기준을 충분히 숙지한 후 객관적으로 평가해 주세요.</li><li>마감일 전에 제출해 주세요. 마감 이후에는 평가 제출이 제한됩니다.</li></ul></div>
+          <a class="guide-link" href="#">심사 가이드라인 보기 ›</a>
+        </div>
+      `;
+    }
+    function JudgeReviewForm(task){
+      return `
+        <div class="dash-head"><h1>심사 입력</h1><p>${task.contest.title} · ${task.applicant} 제출작을 평가합니다.</p></div>
+        <div class="detail-grid" style="grid-template-columns:minmax(0,.9fr) minmax(360px,1.1fr)">
+          <section class="panel" style="padding:24px">
+            <h2>제출 정보</h2>
+            <div class="contest-info" style="margin:18px 0">
+              <div class="thumb ${task.contest.thumb}">${task.contest.shortTitle.replaceAll("\\n","<br>")}</div>
+              <div><div class="contest-title">${task.contest.title}</div><div class="contest-meta">${task.team==="팀"?"팀명":"지원자"} ${task.applicant}</div></div>
+            </div>
+            <div class="upload-zone">📄 제출서류 미리보기<br><small>신청서와 첨부파일이 이 영역에서 확인됩니다.</small></div>
+            <button class="btn" style="margin-top:14px">제출 파일 다운로드</button>
+          </section>
+          <section class="panel" style="padding:24px">
+            <h2>평가 항목</h2>
+            ${["창의성","실현 가능성","완성도","기대효과"].map((name,i)=>`
+              <label class="field">${name} <span id="score${i}" style="color:var(--purple)">80점</span>
+                <input type="range" min="0" max="100" value="80" oninput="document.getElementById('score${i}').innerText=this.value+'점'" />
+              </label>
+            `).join("")}
+            <label class="field">종합 의견
+              <textarea placeholder="심사 의견을 입력하세요."></textarea>
+            </label>
+            <div class="form-actions">
+              <button class="btn" onclick="state.judgeReviewTarget=null;render()">목록으로</button>
+              <button class="btn primary" onclick="submitReview(state.judgeReviewTarget)">평가 제출</button>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+    function JudgeDone(){
+      const doneTasks = judgeTasks
+        .map((t,i)=>({t,i}))
+        .filter(({t,i})=>taskDisplayStatus(i)==="제출완료");
+      return `
+        <div class="dash-head"><h1>심사 완료</h1><p>제출 완료한 평가서를 확인할 수 있습니다.</p></div>
+        <div class="list-card">
+          ${doneTasks.length ? doneTasks.map(({t,i})=>`
+            <div class="list-row" style="grid-template-columns:1fr 160px 160px 140px">
+              <div><div class="contest-title">${t.contest.title}</div><div class="contest-meta">${t.applicant}</div></div>
+              <div class="value">제출 완료</div>
+              <div class="value strong">86점</div>
+              <button class="action-btn" onclick="openJudgeReview(${i})">평가서 보기 ›</button>
+            </div>
+          `).join("") : `<div class="empty"><h3>제출 완료한 평가서가 없습니다.</h3><p>배정된 심사에서 평가를 제출하면 이곳에 추가됩니다.</p></div>`}
+        </div>
+      `;
+    }
+    function JudgeCriteria(){
+      const criteriaSets = [
+        {
+          contest: contests[0],
+          total: 100,
+          rows: [
+            ["C1", "창의성", "30점", "새로운 관점과 차별화된 아이디어인지 평가합니다."],
+            ["C2", "실현 가능성", "25점", "제안 내용이 실제로 구현 가능한지 평가합니다."],
+            ["C3", "완성도", "25점", "제출 자료의 구체성과 구성 완성도를 평가합니다."],
+            ["C4", "기대효과", "20점", "사회적·사업적 파급효과와 활용 가능성을 평가합니다."]
+          ]
+        },
+        {
+          contest: contests[1],
+          total: 100,
+          rows: [
+            ["C1", "환경성", "30점", "친환경 가치와 탄소 절감 효과가 명확한지 평가합니다."],
+            ["C2", "기술성", "25점", "제안 기술의 구현 가능성과 안정성을 평가합니다."],
+            ["C3", "확산 가능성", "25점", "사회적 확산 가능성과 지속성을 평가합니다."],
+            ["C4", "자료 완성도", "20점", "제출 자료의 구체성과 논리성을 평가합니다."]
+          ]
+        },
+        {
+          contest: contests[2],
+          total: 100,
+          rows: [
+            ["C1", "사업성", "30점", "시장성과 수익 모델이 설득력 있는지 평가합니다."],
+            ["C2", "차별성", "25점", "기존 서비스와 비교해 차별화 요소가 있는지 평가합니다."],
+            ["C3", "실행 계획", "25점", "팀의 실행 전략과 추진 일정이 현실적인지 평가합니다."],
+            ["C4", "성장 가능성", "20점", "향후 확장성과 투자 가능성을 평가합니다."]
+          ]
+        }
+      ];
+
+      return `
+        <div class="dash-head">
+          <h1>평가 기준</h1>
+          <p>공모전별 심사 기준과 배점을 확인합니다.</p>
+        </div>
+
+        <div class="criteria-contest-list">
+          ${criteriaSets.map(set=>`
+            <section class="criteria-contest-card">
+              <div class="criteria-contest-head">
+                <div class="contest-info">
+                  <div class="thumb ${set.contest.thumb}">${set.contest.shortTitle.replaceAll("\\n","<br>")}</div>
+                  <div>
+                    <span class="mini-badge badge-purple">${set.contest.category}</span>
+                    <div class="contest-title">${set.contest.title}</div>
+                    <div class="contest-meta">총 배점 ${set.total}점 ㅣ ${set.contest.host}</div>
+                  </div>
+                </div>
+                <button class="action-btn">기준표 보기 ›</button>
+              </div>
+
+              <div class="criteria-table">
+                <div class="criteria-table-head">
+                  <div>코드</div>
+                  <div>심사 기준</div>
+                  <div>배점</div>
+                  <div>평가 설명</div>
+                  <div>필수 여부</div>
+                </div>
+                ${set.rows.map(row=>`
+                  <div class="criteria-table-row">
+                    <strong>${row[0]}</strong>
+                    <b>${row[1]}</b>
+                    <span>${row[2]}</span>
+                    <p>${row[3]}</p>
+                    <em>필수 평가</em>
+                  </div>
+                `).join("")}
+              </div>
+            </section>
+          `).join("")}
+        </div>
+      `;
+    }
+    function NoticeList(){
+      return `
+        <div class="dash-head"><h1>알림</h1><p>심사 일정과 운영 안내를 확인합니다.</p></div>
+        <div class="list-card">
+          ${["마감 임박 심사 3건이 있습니다.","심사 기준이 업데이트되었습니다.","결과 발표 전 평가서 제출을 확인해 주세요."].map(n=>`
+            <div class="list-row" style="grid-template-columns:1fr 140px">
+              <div class="contest-title">${n}</div><span class="mini-badge badge-blue">안내</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+    function UserEdit(role){
+      return `
+        <div class="dash-head"><h1>내 정보 수정</h1><p>${role} 계정 정보를 관리합니다.</p></div>
+        <div class="form-card">
+          <div class="form-grid">
+            <label class="field">이름<input value="예시 참가자" /></label>
+            <label class="field">역할<input value="${role}" disabled /></label>
+          </div>
+          <label class="field">이메일<input value="participant@example.invalid" /></label>
+          <div class="form-actions"><button class="btn primary">저장하기</button></div>
+        </div>
+      `;
+    }
+
+    window.setView = setView;
+    window.openDetail = openDetail;
+    window.openApply = openApply;
+    window.openModal = openModal;
+    window.closeModal = closeModal;
+    window.loginAs = loginAs;
+    window.submitApplication = submitApplication;
+    window.setApplicantMenu = setApplicantMenu;
+    window.setAdminMenu = setAdminMenu;
+    window.setJudgeMenu = setJudgeMenu;
+    window.openJudgeReview = openJudgeReview;
+    window.addCriteriaRow = addCriteriaRow;
+    window.submitReview = submitReview;
+
+    function render(){
+      if(state.view==="main") app.innerHTML = MainPage();
+      else if(state.view==="detail") app.innerHTML = DetailPage();
+      else if(state.view==="apply") app.innerHTML = ApplyPage();
+      else if(state.view==="complete") app.innerHTML = CompletePage();
+      else if(state.view==="mypage") app.innerHTML = Mypage();
+      else if(state.view==="admin") app.innerHTML = AdminPage();
+      else if(state.view==="judge") app.innerHTML = JudgePage();
+      else app.innerHTML = MainPage();
+    }
+    render();
+  </script>
+</body>
+</html>
