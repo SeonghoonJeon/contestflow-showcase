@@ -1,6 +1,6 @@
 # ContestFlow
 
-공모전 공고, 참가 신청, 서류 검토, 심사와 결과 발표를 한곳에서 처리하는 개인 졸업작품입니다. 신청자·주최자·심사위원의 업무 흐름을 설계하고, Java 21·Spring Boot·H2를 사용해 웹 서비스로 구현했습니다.
+공모전 공고, 참가 신청, 서류 검토, 심사와 결과 발표를 한곳에서 처리하는 개인 프로젝트입니다. 신청자·주최자·심사위원의 업무 흐름을 설계하고, Java 21·Spring Boot·H2를 사용해 웹 서비스로 구현했습니다.
 
 **[Windows 포터블 다운로드](https://github.com/SeonghoonJeon/contestflow-showcase/releases/latest/download/ContestFlow-Portfolio-Windows.zip)** · [릴리스 안내](https://github.com/SeonghoonJeon/contestflow-showcase/releases/latest)
 
@@ -16,7 +16,7 @@
 
 ![주최자 결과 화면의 항목별 평균, 심사 완료 인원, 수상 결과와 발표 상태](organizer-results.png)
 
-*졸업작품의 주최자 결과 화면입니다. 작품과 점수는 시연 데이터입니다.*
+*ContestFlow의 주최자 결과 화면입니다. 작품과 점수는 시연 데이터입니다.*
 
 ## 대표 구현
 
