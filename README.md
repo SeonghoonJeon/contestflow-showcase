@@ -6,7 +6,7 @@
 
 ## Windows 포터블 실행
 
-[포터블 다운로드와 실행 안내](https://github.com/SeonghoonJeon/contestflow-showcase/releases/tag/portfolio-v1.0.0)
+[포터블 다운로드와 실행 안내](https://github.com/SeonghoonJeon/contestflow-showcase/releases/latest)
 
 Spring Boot 서버와 Java 21을 포함한 원본 기능 시연판입니다. 압축을 풀고 `START_ContestFlow.cmd`를 실행하면, `START_HERE.md`의 데모 계정으로 신청·심사·결과 관리 흐름을 확인할 수 있습니다.
 
