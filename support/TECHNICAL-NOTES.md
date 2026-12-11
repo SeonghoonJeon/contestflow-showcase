@@ -12,4 +12,4 @@
 .\check-health.ps1 -LocalBaseUrl http://127.0.0.1:18080
 ```
 
-[상태 점검 코드](check-health.ps1)는 `/api/health`의 HTTP 응답과 서버·DB 상태를 확인합니다. 발표 때 사용한 외부 HTTPS 주소를 별도로 확인하려면 `-PublicBaseUrl`을 추가할 수 있습니다.
+[상태 점검 코드](../check-health.ps1)는 `/api/health`의 HTTP 응답과 서버·DB 상태를 확인합니다. 발표 때 사용한 외부 HTTPS 주소를 별도로 확인하려면 `-PublicBaseUrl`을 추가할 수 있습니다.
