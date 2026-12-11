@@ -24,16 +24,16 @@
 
 | 기능 | 구현 내용 | 코드 |
 | --- | --- | --- |
-| 결과 확정 검증 | 서버가 전체 집계 대상의 선정 상태, 수상명과 적격성 확인을 검사합니다. 동점이 해소되지 않은 작품은 같은 결과로만 확정할 수 있습니다. | [Spring Boot 코드와 테스트 사례](RESULT-DECISIONS.md) |
-| 심사 입력 복원 | 화면을 다시 열어도 입력 중인 점수와 의견을 유지합니다. 계정이나 심사 배정이 바뀌거나 최종 제출되면 이전 입력을 복원하지 않습니다. | [입력 복원](review-drafts.js) · [제출 처리](review-submit.js) · [테스트](review-drafts.test.cjs) |
-| 재접속 후 작업 화면 복원 | 저장한 화면을 열기 전에 현재 계정, 활성 역할, 심사 배정을 다시 확인합니다. | [화면 복원](navigation.js) · [계정 전환](account-session.js) · [테스트](navigation.test.cjs) |
+| 공모전별 신청서와 심사 기준 | 신청 질문·필수 첨부파일·심사 기준을 공모전마다 설정합니다. 참가 신청을 받을 때 실제로 적용된 양식으로 서버가 필수 입력과 파일을 검증합니다. | [설정 저장과 제출 검증](cases/CONTEST-CONFIGURATION.md) |
+| 심사위원 자동 배정과 본심사 시작 조건 | 본심사 대상 작품을 공모전 심사위원단에 배정합니다. 서류 검토와 발표자료 처리가 끝나고 심사위원이 서약하면 평가를 열어줍니다. | [자동 배정과 평가 시작 조건](cases/REVIEW-WORKFLOW.md) |
+| 점수 집계와 결과 확정·발표 | 심사 점수를 집계하고 수상 결과를 검증합니다. 확정 뒤 심사 구성이 바뀌면 결과를 다시 확인한 후 발표합니다. | [집계 규칙과 확정 검증](cases/RESULT-DECISIONS.md) |
 
-## 테스트와 실행 점검
+## 추가 구현과 실행 점검
 
-이 저장소의 브라우저 로직은 Node.js 24에서 패키지 설치 없이 검사할 수 있습니다.
+심사 입력 복원과 재접속 후 화면 복원은 [입력 복원 코드](review-drafts.js)와 [화면 복원 코드](navigation.js)에서 확인할 수 있습니다. Node.js 24에서 아래 명령을 실행하면 두 기능의 모의 브라우저 테스트 23개를 실행할 수 있습니다.
 
 ```sh
-node --test navigation.test.cjs review-drafts.test.cjs
+node --test support/navigation.test.cjs review-drafts.test.cjs
 ```
 
-심사 입력·저장 12건과 화면 복원 11건을 모의 브라우저와 API로 검증합니다. Spring Boot 결과 확정 검증은 포터블의 원본 프로젝트에서 테스트합니다. 실행 중인 서버와 H2 상태 확인은 [실행 점검](TECHNICAL-NOTES.md)을 참고하세요.
+Spring Boot의 대표 업무 흐름은 원본 서비스의 통합 테스트에서 검증합니다. 실행 중인 서버와 H2 상태는 [실행 점검](support/TECHNICAL-NOTES.md)을 참고하세요.

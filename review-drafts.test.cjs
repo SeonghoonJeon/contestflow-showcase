@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=fs.readFileSync(path.join(__dirname,'review-drafts.js'),'utf8');
-const originalSubmit=fs.readFileSync(path.join(__dirname,'review-submit.js'),'utf8');
+const originalSubmit=fs.readFileSync(path.join(__dirname,'support','review-submit.js'),'utf8');
 function setup(saved=new Map()){
   const state={token:'test-token',member:{id:1},view:'judge',judgeReviewTarget:0,modal:false,uiDialog:null},calls=[],alerts=[],listeners={};
   const tasks=[{backend:true,assignmentId:81,applicationId:501,contest:{backendId:42,title:'공모전',shortTitle:'공모전',thumb:'blue'},applicant:'제출작',status:'미평가',files:[],reviewComment:'',criteria:[
