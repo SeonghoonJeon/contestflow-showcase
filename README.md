@@ -12,6 +12,8 @@
 
 첫 실행 때 PC에 시연용 데이터베이스를 생성합니다. 기본 접속 주소는 `http://127.0.0.1:18080`입니다. 로그인 정보는 ZIP의 `START_HERE.md`를 확인하세요.
 
+[쇼케이스에서 자세한 시연 순서 보기](https://seonghoonjeon.github.io/contestflow-showcase/#demo-flow)
+
 ![주최자 결과 화면의 항목별 평균, 심사 완료 인원, 수상 결과와 발표 상태](organizer-results.png)
 
 *졸업작품의 주최자 결과 화면입니다. 작품과 점수는 시연 데이터입니다.*
