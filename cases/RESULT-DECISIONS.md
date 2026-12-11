@@ -1,8 +1,45 @@
-# 결과 확정 검증
+# 점수 집계와 결과 확정·발표
 
-주최자가 결과 확정을 요청하면 서버는 해당 공모전의 주최자인지 확인하고, 최종 심사 진행 상태와 집계 결과를 검사합니다. 확정할 제출작과 수상명은 서버에서 다시 검증한 후 저장합니다.
+제출 완료된 활성 심사만 집계합니다. 주최자가 수상 결과를 확정하고 발표할 때에는 서버가 선정 상태와 심사 구성을 다시 검사합니다.
 
-## 원본 코드
+## 점수 집계
+
+`ReviewService.buildAggregate`는 심사위원 총점과 항목별 평균을 계산합니다. 평가가 5건 이상이면 총점 평균에서 최고·최저 점수를 각각 한 건 제외합니다. 총점 평균이 같으면 심사 항목 순서대로 항목별 평균을 비교합니다.
+
+```java
+private ApplicationAggregate buildAggregate(
+        Application application,
+        List<ApplicationReview> reviews,
+        List<EvaluationCriterion> criteria
+) {
+    List<BigDecimal> totals = reviews.stream()
+            .map(review -> Objects.requireNonNullElse(review.totalScore, BigDecimal.ZERO))
+            .sorted()
+            .toList();
+    BigDecimal total = totals.stream().reduce(BigDecimal.ZERO, BigDecimal::add)
+            .setScale(2, RoundingMode.HALF_UP);
+    List<BigDecimal> scoresForAverage = totals.size() >= 5
+            ? totals.subList(1, totals.size() - 1)
+            : totals;
+    BigDecimal average = scoresForAverage.stream().reduce(BigDecimal.ZERO, BigDecimal::add)
+            .divide(BigDecimal.valueOf(scoresForAverage.size()), 2, RoundingMode.HALF_UP);
+    Map<Long, BigDecimal> criterionScores = new LinkedHashMap<>();
+    for (EvaluationCriterion criterion : criteria) {
+        BigDecimal criterionTotal = reviews.stream()
+                .flatMap(review -> scoreRepository.findByReviewId(review.id).stream())
+                .filter(detail -> Objects.equals(detail.criterion.id, criterion.id))
+                .map(this::calculateContribution)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        criterionScores.put(
+                criterion.id,
+                criterionTotal.divide(BigDecimal.valueOf(reviews.size()), 2, RoundingMode.HALF_UP)
+        );
+    }
+    return new ApplicationAggregate(application, reviews.size(), total, average, criterionScores);
+}
+```
+
+## 결과 확정 검증
 
 Spring Boot의 `ReviewService.validateDecisions`와 보조 메서드 발췌입니다. 다음 코드는 포터블에 포함된 서비스의 일부입니다.
 
@@ -52,6 +89,10 @@ private String normalizeAwardName(String value) {
     return value == null || value.isBlank() ? null : value.strip();
 }
 ```
+
+## 발표 시 다시 확인하는 조건
+
+확정 후 심사 대상이나 유효한 평가 건수가 바뀌면 결과를 다시 확정해야 합니다. 발표가 완료되면 신청 상태가 갱신되고 결과 알림이 생성됩니다.
 
 ## 원본 테스트
 
