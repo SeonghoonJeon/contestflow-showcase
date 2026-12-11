@@ -69,6 +69,9 @@
     h2 { font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.3; letter-spacing: -.045em; margin-bottom: 16px; }
     .steps { margin: 0; padding-left: 1.55em; color: var(--muted); }
     .steps li { margin: 6px 0; padding-left: 3px; }
+    .steps strong { color: var(--text); }
+    .scenario-intro { max-width: 52rem; padding: 12px 16px; margin-bottom: 16px; border-left: 3px solid var(--blue); background: var(--tint); }
+    .scenario-note { color: var(--muted); margin-top: 14px; }
     .cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
     .case { display: flex; flex-direction: column; gap: 11px; padding: 22px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
     .case h3 { font-size: 1.13rem; line-height: 1.45; }
@@ -95,6 +98,7 @@
       <a class="brand" href="./">ContestFlow</a>
       <nav aria-label="페이지 탐색">
         <a href="#run">실행 방법</a>
+        <a href="#demo-flow">시연 순서</a>
         <a href="#implementation">대표 구현</a>
         <a href="https://github.com/SeonghoonJeon/contestflow-showcase">GitHub</a>
       </nav>
@@ -123,8 +127,22 @@
       <ol class="steps">
         <li>다운로드한 ZIP 전체의 압축을 풉니다.</li>
         <li><code>START_ContestFlow.cmd</code>를 더블클릭합니다.</li>
-        <li>로그인 화면에서 <strong>주최자 · 데모 관리자</strong>를 누릅니다. 다른 역할은 <code>START_HERE.md</code>를 참고하세요.</li>
+        <li>로그인 화면에서 <strong>신청자 · 오수빈</strong>을 선택해 로그인합니다. <a href="#demo-flow">시연 순서</a>에 따라 계정을 바꿉니다.</li>
       </ol>
+    </section>
+    <section id="demo-flow" class="wrap block">
+      <h2>시연 순서</h2>
+      <p class="scenario-intro"><strong>오수빈으로 신청서를 먼저 제출하세요.</strong> 제출 후 주최자 메인 화면에 <strong>접수 시연 완료</strong> 버튼이 나타납니다.</p>
+      <ol class="steps">
+        <li><strong>오수빈 · 참가 신청</strong> — 2026 아이디어 공모전 상세에서 신청서를 작성하고 아이디어 제안서 PDF를 제출합니다.</li>
+        <li><strong>데모 관리자 · 1차 서류심사</strong> — 메인에서 <strong>접수 시연 완료</strong>를 누른 뒤 주최자 센터의 신청서 관리에서 오수빈을 <strong>심사 대상 승인</strong>합니다.</li>
+        <li><strong>오수빈 · 발표자료 제출</strong> — 상단 알림이나 마이페이지 신청 상세를 열어 발표자료 PDF를 제출합니다.</li>
+        <li><strong>박지훈 · 본심사</strong> — 심사위원 센터에서 서약하고 배정된 작품 3건의 평가를 각각 최종 제출합니다. 다른 두 심사위원의 평가는 준비되어 있습니다.</li>
+        <li><strong>데모 관리자 · 결과 발표</strong> — 결과 발표 관리에서 작품별 평가 3/3명을 확인하고 수상 결과를 지정한 뒤 확정·발표합니다.</li>
+        <li><strong>오수빈 · 결과 확인</strong> — 상단 알림과 마이페이지 신청 상세에서 결과를 확인합니다.</li>
+      </ol>
+      <p class="scenario-note">문의도 시연할 수 있습니다. 오수빈이 공모전 상세에서 문의를 등록하면 주최자 센터의 문의 관리에서 답변합니다.</p>
+      <p class="scenario-note">다시 시연하려면 데모 관리자 메인 화면에서 <strong>데모 시연 초기화</strong>를 누르세요.</p>
     </section>
     <section id="implementation" class="wrap block">
       <h2>대표 구현</h2>
