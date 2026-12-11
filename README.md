@@ -4,6 +4,12 @@
 
 이 저장소에는 **브라우저에서 실행하는 화면 프로토타입, 원본 로직에서 발췌한 코드와 자동 검사, 서버 상태 점검 예제**를 담았습니다. 원래 서버는 Java 21·Spring Boot·H2 기반으로 실행했습니다. 여기 게시된 화면은 가상 데이터와 브라우저 저장소를 사용하는 정적 버전입니다.
 
+## Windows 포터블 실행
+
+[포터블 다운로드와 실행 안내](https://github.com/SeonghoonJeon/contestflow-showcase/releases/tag/portfolio-v1.0.0)
+
+Spring Boot 서버와 Java 21을 포함한 원본 기능 시연판입니다. 압축을 풀고 `START_ContestFlow.cmd`를 실행하면, `START_HERE.md`의 데모 계정으로 신청·심사·결과 관리 흐름을 확인할 수 있습니다.
+
 ## 주최자 결과 화면
 
 ![주최자 결과 화면에서 심사 항목별 평균, 심사 완료 인원, 수상 결과, 발표 상태를 확인할 수 있습니다.](organizer-results.png)
