@@ -35,11 +35,12 @@ private void requireConfigurationUnlocked(Contest contest) {
 
 ## 신청서 제출
 
-`ApplicationService.submit`은 신청서 소유자와 접수 기간을 확인한 뒤, 저장된 양식으로 입력 내용과 필수 파일을 검사합니다. 접수번호는 최초 제출 시 발급합니다.
+`ApplicationService.submit`은 신청서 소유자와 접수 기간을 확인한 뒤, 저장된 양식으로 입력 내용과 필수 파일을 검사합니다. 최초 제출 때 접수번호를 발급하고 주최자에게 접수 알림을 보냅니다.
 
 ```java
 public ApiDtos.ApplicationResponse submit(Long applicationId) {
-    Application application = findApplication(applicationId);
+    Application application = applicationRepository.findForSubmission(applicationId)
+            .orElseThrow(() -> ApiException.notFound("신청서를 찾을 수 없습니다."));
     requireApplicantOwner(application);
     if (application.applicationStatus != ApplicationStatus.DRAFT
             && application.applicationStatus != ApplicationStatus.SUBMITTED) {
@@ -51,6 +52,7 @@ public ApiDtos.ApplicationResponse submit(Long applicationId) {
         application.applicationStatus = ApplicationStatus.SUBMITTED;
         application.submittedAt = LocalDateTime.now();
         application.receiptNo = buildReceiptNo(application);
+        notificationService.applicationSubmitted(application);
     }
     return toResponse(application);
 }
@@ -60,3 +62,4 @@ public ApiDtos.ApplicationResponse submit(Long applicationId) {
 
 - `ContestWorkflowIntegrationTest.updatesContestConfigurationAtomicallyAndRejectsInvalidWeights`는 유효하지 않은 배점으로 수정할 때 기존 공모전 설정이 유지되는지 확인합니다.
 - `ApplicationServiceTest`는 접수 마감 전후 신청서 수정, 공모전별 발표자료 제출 기간, 검토 기간의 제약을 확인합니다.
+- `ContestWorkflowIntegrationTest.completeContestWorkflow`는 처음 제출했을 때 주최자에게 접수 알림이 한 건 생기고 재제출하면 중복되지 않는지 확인합니다.
