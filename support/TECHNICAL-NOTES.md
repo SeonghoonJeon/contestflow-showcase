@@ -4,6 +4,15 @@
 
 브라우저의 요청은 로컬 Spring Boot 서버가 처리합니다. 서버는 HTML·CSS·JavaScript 화면과 API를 제공하고, 공모전 데이터는 파일 기반 H2에 저장합니다. 업로드한 문서는 포터블 폴더의 `runtime/uploads`에 저장합니다.
 
+## 시연 계정 입력
+
+시연 계정을 선택하면 `selectDemoAccount`가 이메일과 비밀번호를 입력란에 채웁니다. 주최자·신청자·심사위원 모두 **로그인** 버튼을 눌러 접속합니다. 아래는 포터블의 해당 처리 구간입니다.
+
+```javascript
+password.value = fields.password;
+password.focus();
+```
+
 ## 서버와 DB 상태 확인
 
 포터블 실행 후 다음 명령으로 브라우저 페이지를 열지 않고 상태를 확인할 수 있습니다.
