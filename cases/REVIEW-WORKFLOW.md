@@ -45,7 +45,32 @@ public void requireAccepted(Long contestId, Long judgeRoleId) {
 }
 ```
 
+## 본심사 완료 알림
+
+`ReviewService`는 활성 배정의 평가가 모두 최종 제출되고, 모든 본심사 대상 신청서에 배정이 있을 때 주최자에게 완료 알림을 보냅니다. 공모전 단위 잠금으로 동시 제출의 확인 순서를 제어하고, 공모전별 알림 키로 중복을 방지합니다.
+
+```java
+private void notifyIfMainReviewComplete(Contest contest) {
+    List<JudgeAssignment> active = assignmentRepository.findByContestIdAndActiveTrue(contest.id);
+    if (active.isEmpty()) {
+        return;
+    }
+    Set<Long> submitted = reviewRepository.findByContestIdAndReviewStatus(contest.id, ReviewStatus.SUBMITTED)
+            .stream().map(review -> review.judgeAssignment.id).collect(Collectors.toSet());
+    if (active.stream().anyMatch(assignment -> !submitted.contains(assignment.id))) {
+        return;
+    }
+    Set<Long> coveredApplications = active.stream()
+            .map(assignment -> assignment.application.id).collect(Collectors.toSet());
+    if (ethicsService.isReviewReady(contest.id)
+            && applicationService.allReviewTargetsAssigned(contest.id, coveredApplications)) {
+        notificationService.mainReviewCompleted(contest, active.size());
+    }
+}
+```
+
 ## 검증 사례
 
 - `MainReviewReadinessServiceTest`는 서류 검토나 발표자료 처리가 남아 있을 때 평가가 잠기고, 두 단계가 완료되면 열리는지 확인합니다.
 - `ContestWorkflowIntegrationTest.recusalCreatesCoverageGapUntilAnotherJudgeAccepts`는 심사위원이 회피한 뒤 새 심사위원을 초대하여 배정 상태가 회복되는 과정을 확인합니다.
+- `ContestWorkflowIntegrationTest.completeContestWorkflow`는 평가가 남아 있으면 완료 알림이 없고, 마지막 평가가 최종 제출되면 주최자에게 한 건이 생기는지 확인합니다.
